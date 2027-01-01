@@ -1,0 +1,41 @@
+<!--
+  皮影介绍 culture.html（第一步 · 看文化）
+  本页负责人：（待填，介绍与素材）
+  可改文件：culture.html / css/culture.css / js/culture.js；条目数据在 js/data.js（契约，改前沟通）
+  依赖契约：YXData.culture、Store.renderTopbar(1)、跳转 library.html?role=角色id
+  TODO：真实条目内容与图片替换示例；条目详情图文排版；收藏功能
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>影戏工坊 · 皮影介绍</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/culture.css">
+</head>
+<body>
+<header class="topbar" id="topbar"></header>
+<main class="wrap">
+  <div class="culture-head">
+    <div>
+      <h1 class="page-title">皮影介绍</h1>
+      <p class="page-sub" style="margin-bottom:0">先看懂皮影，再把喜欢的角色带进自己的剧本 · 每条内容均标注出处</p>
+    </div>
+    <nav class="tabs" id="catTabs"></nav>
+  </div>
+  <section class="culture-grid">
+    <article class="panel detail" id="detail"></article>
+    <div class="card-grid" id="cardGrid"></div>
+  </section>
+</main>
+<div class="page-actions">
+  <button class="btn btn-ghost" id="favBtn">收藏此条目</button>
+  <button class="btn btn-primary" id="createBtn">用这个角色创作 →</button>
+</div>
+<script src="js/store.js"></script>
+<script src="js/data.js"></script>
+<script src="js/puppets.js"></script>
+<script src="js/culture.js"></script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+/* preview.css —— 作品预览页专属样式 */
+.preview-grid{display:grid;grid-template-columns:1fr 320px;gap:22px;
+  align-items:start;margin-top:30px}
+.controls{display:flex;align-items:center;gap:14px;margin-top:16px;padding:14px 20px}
+.ctl-btn{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);
+  background:rgba(255,255,255,.7);font-size:15px;color:var(--ink-2)}
+.ctl-btn.play{width:52px;height:52px;background:var(--ink);color:#fff;font-size:18px;border:none}
+.progress{flex:1;display:flex;gap:5px}
+.progress .seg{height:6px;border-radius:99px;background:rgba(51,56,59,.14);
+  position:relative;overflow:hidden;cursor:pointer}
+.progress .seg i{position:absolute;inset:0;width:0;background:var(--blue);border-radius:99px}
+.progress .seg.now i{background:var(--accent)}
+.time-label{font-size:13.5px;color:var(--ink-2);white-space:nowrap}
+.ctl-text{background:none;border:none;font-size:14.5px;color:var(--ink-2)}
+.ctl-text:hover{color:var(--ink)}
+.preview-note{color:var(--ink-3);font-size:13.5px;margin-top:12px}
+.side{padding:22px}
+.side h3{font-size:16px;margin-bottom:14px;padding-left:10px;border-left:3px solid var(--accent)}
+.side .cover-title{margin-top:26px}
+.seg-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  padding:12px 14px;margin-bottom:9px;border-radius:var(--radius-s);
+  border:1px solid var(--line);background:rgba(255,255,255,.55);font-size:14.5px}
+.seg-row .no{width:24px;height:24px;flex:none;border-radius:50%;
+  border:1.5px solid var(--ink-3);display:grid;place-items:center;
+  font-size:12px;color:var(--ink-2)}
+.seg-row.done .no{background:var(--blue);border-color:var(--blue);color:#fff}
+.seg-row.now{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.seg-row.now .no{background:var(--accent);border-color:var(--accent);color:#fff}
+.seg-row .dur{margin-left:auto;color:var(--ink-3);font-size:12.5px}
+.side input,.side textarea{width:100%;padding:11px 13px;border-radius:var(--radius-s);
+  border:1px solid var(--line);background:rgba(255,255,255,.75);
+  font-size:14.5px;outline:none;margin-bottom:11px}
+.side textarea{resize:vertical;min-height:58px;line-height:1.6}
+@media (max-width:1000px){.preview-grid{grid-template-columns:1fr}}

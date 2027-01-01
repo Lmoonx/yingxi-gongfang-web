@@ -1,0 +1,49 @@
+<!--
+  主页 home.html（工作台）
+  本页负责人：（待填，框架与整合）
+  可改文件：home.html / css/home.css / js/home.js
+  依赖契约：Store.getUser/getDraft/getWorks/getSelectedAssets、YXData.sampleWork
+  TODO：作品封面图；示例剧目扩充；首次用户四步引导动画
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>影戏工坊 · 主页</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/home.css">
+</head>
+<body>
+<header class="topbar" id="topbar"></header>
+<main class="wrap">
+  <h1 class="page-title" id="greeting">下午好</h1>
+  <p class="page-sub" id="greetingSub">从看文化开始，四步演一出自己的皮影戏。</p>
+
+  <section class="entry-grid" id="entryGrid"></section>
+
+  <section class="home-grid">
+    <div class="panel home-box">
+      <h3>继续创作</h3>
+      <div id="draftBox"></div>
+    </div>
+    <div class="panel home-box">
+      <h3>我的作品</h3>
+      <div id="worksBox"></div>
+    </div>
+    <div class="panel home-box">
+      <h3>示例剧目 · 照着模仿</h3>
+      <div id="sampleBox"></div>
+    </div>
+  </section>
+</main>
+<div class="page-actions">
+  <button class="btn btn-ghost" id="sampleBtn">演示示例剧目</button>
+  <a class="btn btn-primary" href="editor.html?new=1">开始新创作 →</a>
+</div>
+<script src="js/store.js"></script>
+<script src="js/data.js"></script>
+<script src="js/puppets.js"></script>
+<script src="js/home.js"></script>
+</body>
+</html>

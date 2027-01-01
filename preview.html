@@ -1,0 +1,55 @@
+<!--
+  作品预览 preview.html（第四步 · 演皮影）
+  本页负责人：（待填，预览与作品）
+  可改文件：preview.html / css/preview.css / js/preview.js
+  依赖契约：Store.getDraft/getWorkById/saveWork、YXData.sampleWork、Puppets.renderStage；
+            URL 参数 ?work=作品id / ?sample=1 示例作品 / 无参读草稿
+  TODO：音效真实播放；封面图生成；分享链接（二期占位）
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>影戏工坊 · 作品预览</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/preview.css">
+</head>
+<body>
+<header class="topbar" id="topbar"></header>
+<main class="wrap">
+  <section class="preview-grid">
+    <div>
+      <div class="stage" id="previewStage"></div>
+      <div class="controls panel">
+        <button class="ctl-btn" id="prevBtn" title="上一片段">⏮</button>
+        <button class="ctl-btn play" id="playBtn" title="播放 / 暂停">▶</button>
+        <button class="ctl-btn" id="nextBtn" title="下一片段">⏭</button>
+        <div class="progress" id="progress"></div>
+        <span class="time-label" id="timeLabel"></span>
+        <button class="ctl-text" id="soundBtn">音量</button>
+        <button class="ctl-text" id="fullBtn">全屏</button>
+      </div>
+      <p class="preview-note" id="soundNote"></p>
+    </div>
+    <aside class="panel side">
+      <h3>片段列表</h3>
+      <div id="segList"></div>
+      <h3 class="cover-title">封面与简介</h3>
+      <input id="coverTitle" aria-label="作品标题">
+      <textarea id="coverIntro" aria-label="作品简介" placeholder="写一句简介…"></textarea>
+      <p class="source">动画：剪影图层 + 预设动作，不做骨骼绑定，与方案边界一致。</p>
+    </aside>
+  </section>
+</main>
+<div class="page-actions">
+  <a class="btn btn-ghost" href="editor.html">← 返回编辑</a>
+  <button class="btn btn-ghost" id="exportBtn">导出作品数据</button>
+  <button class="btn btn-primary" id="finishBtn">完成并保存作品 ✓</button>
+</div>
+<script src="js/store.js"></script>
+<script src="js/data.js"></script>
+<script src="js/puppets.js"></script>
+<script src="js/preview.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*~
+
+# 本地临时文件
+*.log
+tmp/
+
+# 未压缩素材原图（压缩后放 assets/ 再提交）
+assets/raw/

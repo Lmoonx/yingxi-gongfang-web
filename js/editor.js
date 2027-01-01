@@ -1,0 +1,229 @@
+/* editor.js —— 剧本编排逻辑。
+   契约：草稿 work 存 Store.saveDraft（yx_draft），每次变更自动保存；
+   已选素材读 Store.getSelectedAssets；模板来自 YXData.templates；
+   入口参数 ?new=1 新建空白 / ?template=模板id 直接载入模板 */
+(function () {
+  "use strict";
+  Store.renderTopbar(3);
+  var params = new URLSearchParams(location.search);
+
+  function blankWork() {
+    return { id: Store.newId("work"), title: "《未命名剧本》", cover: "",
+      intro: "", status: "draft", updatedAt: "",
+      segments: [blankSegment("片段一")] };
+  }
+  function blankSegment(title) {
+    return { id: Store.newId("seg"), title: title || "新片段",
+      sceneId: "scene-duanqiao", soundId: "snd-strings", duration: 6,
+      actors: [{ roleId: "role-qingyi", actionId: "act-enter", position: "left" }],
+      dialogue: "" };
+  }
+  function fromTemplate(tpl) {
+    return { id: Store.newId("work"),
+      title: "《" + tpl.name.replace(/^模板 · /, "").replace(/（.*$/, "") + "》",
+      cover: "", intro: tpl.desc, status: "draft", updatedAt: "",
+      segments: JSON.parse(JSON.stringify(tpl.segments)) };
+  }
+
+  var work;
+  if (params.get("new")) work = blankWork();
+  else if (params.get("template")) {
+    var tpl = YXData.templates.find(function (t) { return t.id === params.get("template"); });
+    work = tpl ? fromTemplate(tpl) : (Store.getDraft() || blankWork());
+  } else work = Store.getDraft() || fromTemplate(YXData.templates[0]);
+  var cur = Math.min(2, work.segments.length - 1); // 默认停在第 3 片段（与设计稿一致）
+  if (cur < 0) cur = 0;
+
+  var titleInput = document.getElementById("workTitle");
+  titleInput.value = work.title;
+  titleInput.addEventListener("input", function () {
+    work.title = titleInput.value; save();
+  });
+
+  function save() {
+    Store.saveDraft(work);
+    Store.setSaveState("已自动保存 " + Store.nowTime() + " · 刷新不丢");
+  }
+  function seg() { return work.segments[cur]; }
+  function options(type, value) {
+    return YXData.assets.filter(function (a) { return a.type === type; })
+      .map(function (a) {
+        return '<option value="' + a.id + '"' +
+          (a.id === value ? " selected" : "") + ">" + a.name + "</option>";
+      }).join("");
+  }
+  function art(asset) {
+    if (asset.type === "role") return Puppets.svg(asset.role);
+    var glyph = { action: "动", scene: "景", sound: "♪" }[asset.type] || "影";
+    return '<span class="glyph">' + glyph + "</span>";
+  }
+
+  /* ---- 左：素材抽屉（已选素材优先，不足时补全部角色/场景/音效） ---- */
+  function renderDrawer() {
+    var ids = Store.getSelectedAssets();
+    var list = ids.map(YXData.assetById).filter(Boolean);
+    if (!list.length) {
+      list = YXData.assets.filter(function (a) { return a.type !== "action"; });
+    }
+    document.getElementById("drawerList").innerHTML = list.map(function (a) {
+      var inSeg = seg().actors.some(function (x) { return x.roleId === a.id; }) ||
+        seg().sceneId === a.id || seg().soundId === a.id;
+      return '<div class="drawer-row"><span class="thumb">' + art(a) + "</span>" +
+        '<span class="meta">' + a.name + "<span>" +
+        { role: "角色", action: "动作", scene: "场景", sound: "音效" }[a.type] +
+        "</span></span>" +
+        (inSeg ? '<span class="in">已在片段中</span>'
+               : '<button class="join" data-id="' + a.id + '">加入</button>') +
+        "</div>";
+    }).join("");
+    document.querySelectorAll(".join").forEach(function (b) {
+      b.onclick = function () {
+        var a = YXData.assetById(b.dataset.id);
+        if (a.type === "role") {
+          var pos = seg().actors.length === 0 ? "left"
+            : (seg().actors.length === 1 ? "right" : "center");
+          seg().actors.push({ roleId: a.id, actionId: "act-enter", position: pos });
+        } else if (a.type === "scene") seg().sceneId = a.id;
+        else if (a.type === "sound") seg().soundId = a.id;
+        save(); render();
+      };
+    });
+  }
+
+  /* ---- 中：舞台预览 ---- */
+  function renderStage() {
+    Puppets.renderStage(document.getElementById("editorStage"), seg());
+    var total = work.segments.reduce(function (s, x) { return s + (+x.duration || 0); }, 0);
+    document.getElementById("stageCaption").textContent =
+      "片段 " + (cur + 1) + " · " + seg().title + " · 舞台预览（全剧约 " +
+      Math.floor(total / 60) + " 分 " + (total % 60) + " 秒）";
+  }
+
+  /* ---- 右：片段属性 ---- */
+  function renderProps() {
+    var s = seg();
+    var actorRows = s.actors.map(function (a, i) {
+      return '<div class="actor-row">' +
+        '<select data-actor="' + i + '" data-field="roleId">' + options("role", a.roleId) + "</select>" +
+        '<select data-actor="' + i + '" data-field="actionId">' + options("action", a.actionId) + "</select>" +
+        "</div>";
+    }).join("");
+    document.getElementById("propsForm").innerHTML =
+      "<label>片段标题</label>" +
+      '<input id="pTitle" value="' + Puppets.escapeHtml(s.title) + '">' +
+      "<label>出场角色与动作</label>" + actorRows +
+      '<button class="btn btn-ghost btn-sm" id="addActor">＋ 加一位角色</button>' +
+      "<label>对白</label>" +
+      '<textarea id="pDialogue" placeholder="写一句对白或旁白…">' +
+        Puppets.escapeHtml(s.dialogue) + "</textarea>" +
+      "<label>背景场景</label>" +
+      '<select id="pScene">' + options("scene", s.sceneId) + "</select>" +
+      "<label>音效 / 配乐</label>" +
+      '<select id="pSound">' + options("sound", s.soundId) + "</select>" +
+      "<label>片段时长（秒）</label>" +
+      '<input id="pDuration" type="number" min="2" max="30" value="' + s.duration + '">';
+
+    document.getElementById("pTitle").addEventListener("input", function () {
+      s.title = this.value; save(); renderTimeline(); renderStage();
+    });
+    document.getElementById("pDialogue").addEventListener("input", function () {
+      s.dialogue = this.value; save(); renderStage();
+    });
+    document.getElementById("pScene").onchange = function () {
+      s.sceneId = this.value; save(); render();
+    };
+    document.getElementById("pSound").onchange = function () {
+      s.soundId = this.value; save();
+    };
+    document.getElementById("pDuration").addEventListener("input", function () {
+      s.duration = Math.max(2, +this.value || 2); save();
+      renderTimeline(); renderStage();
+    });
+    document.querySelectorAll("[data-actor]").forEach(function (sel) {
+      sel.onchange = function () {
+        s.actors[+sel.dataset.actor][sel.dataset.field] = sel.value;
+        save(); render();
+      };
+    });
+    document.getElementById("addActor").onclick = function () {
+      var pos = s.actors.length === 0 ? "left"
+        : (s.actors.length === 1 ? "right" : "center");
+      s.actors.push({ roleId: "role-xiaosheng", actionId: "act-enter", position: pos });
+      save(); render();
+    };
+  }
+
+  /* ---- 下：片段时间线 ---- */
+  function renderTimeline() {
+    var html = work.segments.map(function (s, i) {
+      return '<article class="panel seg-card' + (i === cur ? " on" : "") +
+        '" data-i="' + i + '">' +
+        '<span class="seg-no">片段 ' + (i + 1) + (i === cur ? " · 编辑中" : "") + "</span>" +
+        '<span class="seg-dur">' + s.duration + " 秒</span>" +
+        "<h4>" + Puppets.escapeHtml(s.title) + "</h4>" +
+        "<p>" + Puppets.escapeHtml(s.dialogue || "（暂无对白）") + "</p>" +
+        '<div class="seg-ops">' +
+        '<button data-op="up" data-i="' + i + '">← 前移</button>' +
+        '<button data-op="down" data-i="' + i + '">后移 →</button>' +
+        '<button data-op="del" data-i="' + i + '">删除</button></div></article>';
+    }).join("");
+    html += '<button class="add-seg" id="addSeg"><span><span class="plus">＋</span>' +
+      "添加片段<br><small>卡片可排序增删</small></span></button>";
+    document.getElementById("timeline").innerHTML = html;
+
+    document.querySelectorAll(".seg-card").forEach(function (card) {
+      card.onclick = function (e) {
+        if (e.target.dataset.op) return;
+        cur = +card.dataset.i; render();
+      };
+    });
+    document.querySelectorAll("[data-op]").forEach(function (b) {
+      b.onclick = function () {
+        var i = +b.dataset.i, op = b.dataset.op;
+        if (op === "up" && i > 0) {
+          var t = work.segments[i - 1];
+          work.segments[i - 1] = work.segments[i]; work.segments[i] = t;
+          if (cur === i) cur = i - 1; else if (cur === i - 1) cur = i;
+        } else if (op === "down" && i < work.segments.length - 1) {
+          var t2 = work.segments[i + 1];
+          work.segments[i + 1] = work.segments[i]; work.segments[i] = t2;
+          if (cur === i) cur = i + 1; else if (cur === i + 1) cur = i;
+        } else if (op === "del" && work.segments.length > 1) {
+          work.segments.splice(i, 1);
+          if (cur >= work.segments.length) cur = work.segments.length - 1;
+        }
+        save(); render();
+      };
+    });
+    document.getElementById("addSeg").onclick = function () {
+      work.segments.push(blankSegment("新片段"));
+      cur = work.segments.length - 1;
+      save(); render();
+    };
+  }
+
+  function render() { renderDrawer(); renderStage(); renderProps(); renderTimeline(); }
+
+  /* ---- 双入口切换与模板载入 ---- */
+  var modeT = document.getElementById("modeTemplate");
+  var modeC = document.getElementById("modeCard");
+  modeT.onclick = function () {
+    modeT.classList.add("on"); modeC.classList.remove("on");
+  };
+  modeC.onclick = function () {
+    modeC.classList.add("on"); modeT.classList.remove("on");
+  };
+  var tplSelect = document.getElementById("templateSelect");
+  tplSelect.innerHTML = YXData.templates.map(function (t) {
+    return '<option value="' + t.id + '">' + t.name + "</option>";
+  }).join("");
+  document.getElementById("loadTemplate").onclick = function () {
+    var tpl = YXData.templates.find(function (t) { return t.id === tplSelect.value; });
+    if (!tpl) return;
+    work = fromTemplate(tpl);
+    titleInput.value = work.title;
+    cur = 0; save(); render();
+  };
+
+  save(); render();
+})();

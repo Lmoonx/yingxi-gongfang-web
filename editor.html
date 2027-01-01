@@ -1,0 +1,65 @@
+<!--
+  剧本编排 editor.html（第三步 · 编故事）——全站最重的一页
+  本页负责人：（待填，剧本编排）
+  可改文件：editor.html / css/editor.css / js/editor.js
+  依赖契约：YXData.assets/templates、Store.getDraft/saveDraft（自动保存 yx_draft）、
+            Store.getSelectedAssets、Puppets.renderStage；URL 参数 ?new=1 新建 / ?template=模板id
+  TODO：卡片拖拽排序（现为上移/下移）；撤销/重做；双人以上出场站位编辑
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>影戏工坊 · 剧本编排</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/editor.css">
+</head>
+<body>
+<header class="topbar" id="topbar"></header>
+<main class="wrap">
+  <div class="editor-head">
+    <input id="workTitle" class="title-input" value="《未命名剧本》" aria-label="剧名">
+    <span class="tag warm">草稿</span>
+    <div class="entry-switch">
+      <button id="modeTemplate" class="on">模板填空</button>
+      <button id="modeCard">卡片拖拽</button>
+    </div>
+    <span class="editor-note">双入口 · 同一编辑器 · 随时切换不丢内容</span>
+    <span class="editor-tools">
+      <select id="templateSelect" aria-label="选择模板"></select>
+      <button class="btn btn-ghost btn-sm" id="loadTemplate">载入模板</button>
+    </span>
+  </div>
+
+  <section class="editor-grid">
+    <aside class="panel drawer">
+      <h3>素材抽屉</h3>
+      <p class="drawer-sub">点「加入」放入当前片段</p>
+      <div id="drawerList"></div>
+      <a class="drawer-more" href="library.html">＋ 去素材库补选</a>
+    </aside>
+
+    <div class="stage-box">
+      <div class="stage" id="editorStage"></div>
+      <p class="stage-caption" id="stageCaption"></p>
+    </div>
+
+    <aside class="panel props">
+      <h3>片段属性</h3>
+      <div id="propsForm"></div>
+    </aside>
+  </section>
+
+  <section class="timeline" id="timeline"></section>
+</main>
+<div class="page-actions">
+  <span class="save-state" id="pageSave"></span>
+  <a class="btn btn-primary" href="preview.html">预览作品 →</a>
+</div>
+<script src="js/store.js"></script>
+<script src="js/data.js"></script>
+<script src="js/puppets.js"></script>
+<script src="js/editor.js"></script>
+</body>
+</html>

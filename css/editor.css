@@ -1,0 +1,54 @@
+/* editor.css —— 剧本编排页专属样式（四区分立，舞台不被面板遮挡） */
+.editor-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:26px 0 20px}
+.title-input{font-family:var(--font-title);font-size:26px;font-weight:600;color:var(--ink);
+  background:none;border:none;border-bottom:1px dashed transparent;outline:none;width:250px}
+.title-input:focus{border-bottom-color:var(--gold)}
+.entry-switch{display:flex;background:var(--panel);border:1px solid var(--line);
+  border-radius:999px;padding:4px}
+.entry-switch button{border:none;background:none;padding:8px 22px;border-radius:999px;
+  font-size:14.5px;color:var(--ink-2)}
+.entry-switch button.on{background:var(--ink);color:#fff}
+.editor-note{color:var(--ink-3);font-size:13.5px}
+.editor-tools{margin-left:auto;display:flex;gap:10px;align-items:center}
+.editor-tools select{padding:9px 14px;border-radius:999px;border:1px solid var(--line);
+  background:var(--panel-strong);font-size:14px}
+.editor-grid{display:grid;grid-template-columns:240px 1fr 300px;gap:20px;align-items:start}
+.drawer,.props{padding:20px}
+.drawer h3,.props h3{font-size:16px;margin-bottom:6px;padding-left:10px;
+  border-left:3px solid var(--accent)}
+.drawer-sub{color:var(--ink-3);font-size:13px;margin-bottom:14px}
+.drawer-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.drawer-row .thumb{width:36px;height:46px;flex:none;display:flex;align-items:flex-end;
+  justify-content:center;background:linear-gradient(180deg,#eef4f1,#e3ece8);border-radius:8px}
+.drawer-row .thumb svg{height:42px}
+.drawer-row .thumb .glyph{font-size:18px;color:var(--blue)}
+.drawer-row .meta{flex:1;font-size:14px}
+.drawer-row .meta span{display:block;color:var(--ink-3);font-size:12px;margin-top:2px}
+.drawer-row .join{border:1px solid rgba(182,90,74,.5);color:var(--accent-deep);
+  background:rgba(182,90,74,.07);border-radius:999px;padding:4px 13px;font-size:13px}
+.drawer-row .in{color:var(--ink-3);font-size:12.5px}
+.drawer-more{display:block;text-align:center;margin-top:16px;padding:10px;
+  border:1px dashed var(--line);border-radius:999px;color:var(--ink-2);font-size:14px}
+.stage-caption{text-align:center;color:var(--ink-3);font-size:13.5px;margin-top:12px}
+.props label{display:block;font-size:13px;color:var(--ink-3);letter-spacing:.08em;margin:16px 0 7px}
+.props select,.props input,.props textarea{width:100%;padding:11px 13px;border-radius:var(--radius-s);
+  border:1px solid var(--line);background:rgba(255,255,255,.75);font-size:14.5px;outline:none}
+.props textarea{resize:vertical;min-height:64px;line-height:1.6}
+.actor-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.timeline{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-top:22px}
+.seg-card{padding:16px;text-align:left;position:relative}
+.seg-card.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),var(--shadow)}
+.seg-card .seg-no{font-size:12.5px;color:var(--ink-3)}
+.seg-card .seg-dur{position:absolute;top:14px;right:16px;color:var(--blue);font-size:13px}
+.seg-card h4{font-family:var(--font-title);font-size:18px;font-weight:600;margin:7px 0}
+.seg-card p{color:var(--ink-2);font-size:13px;line-height:1.6;min-height:42px}
+.seg-ops{display:flex;gap:6px;margin-top:10px}
+.seg-ops button{flex:1;padding:5px 0;border-radius:8px;border:1px solid var(--line);
+  background:rgba(255,255,255,.6);font-size:12.5px;color:var(--ink-2)}
+.seg-ops button:hover{color:var(--accent-deep);border-color:rgba(182,90,74,.5)}
+.add-seg{display:grid;place-items:center;color:var(--ink-3);font-size:15px;
+  border:1.5px dashed rgba(51,56,59,.18);background:rgba(255,255,255,.35);
+  border-radius:var(--radius);min-height:150px}
+.add-seg .plus{font-size:30px;color:var(--gold);display:block;text-align:center}
+@media (max-width:1100px){.editor-grid{grid-template-columns:1fr}
+  .timeline{grid-template-columns:repeat(3,1fr)}}
