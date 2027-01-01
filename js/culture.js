@@ -37,6 +37,16 @@
     }
     return vs[0] || null;
   }
+  var voiceLoading = null;
+  function loadVoice() {
+    if (window.YX_VOICE) return Promise.resolve();
+    if (!voiceLoading) voiceLoading = new Promise(function (res) {
+      var sc = document.createElement("script");
+      sc.src = "js/voice.js"; sc.onload = res; sc.onerror = res;
+      document.head.appendChild(sc);
+    });
+    return voiceLoading;
+  }
   function toggleNarrate() {
     if (speaking && !paused) {
       if (narrateAudio) narrateAudio.pause();
@@ -47,6 +57,11 @@
       if (narrateAudio) narrateAudio.play();
       else if (window.speechSynthesis) speechSynthesis.resume();
       paused = false; narrateBtn("⏸ 暂停讲解"); return;
+    }
+    if (!window.YX_VOICE) {
+      narrateBtn("讲解加载中…");
+      loadVoice().then(function () { toggleNarrate(); });
+      return;
     }
     var pre = window.YX_VOICE && YX_VOICE.culture[current.id];
     speaking = true; paused = false; narrateBtn("⏸ 暂停讲解");
@@ -228,4 +243,11 @@
   };
   window.addEventListener("beforeunload", stopNarrate);
   render();
+  /* 图片包较大：先渲染文字，图片异步加载后补图，避免页面长时间空白 */
+  (function () {
+    var sc = document.createElement("script");
+    sc.src = "js/images.js";
+    sc.onload = function () { render(); };
+    document.head.appendChild(sc);
+  })();
 })();
