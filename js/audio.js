@@ -4,7 +4,7 @@
    雨声/风声/湖水 = 滤波噪声；鸟鸣 = 啁啾合成；锣鼓/更鼓/幕落锣
    = 打击合成；弦乐 = 拨弦合成。页面与素材卡均标注「合成音效」。
    用法：
-     YXAudio.play("snd-rain")   播放（同时只播一条，自动淡入）
+     YXAudio.play("snd-rain", 0.55) 播放（同时只播一条，可指定音量，自动淡入）
      YXAudio.stop()             淡出停止
      YXAudio.setMuted(true)     静音开关
      YXAudio.current()          当前播放的音效 id 或 null
@@ -12,7 +12,7 @@
    ============================================================ */
 (function (global) {
   "use strict";
-  var ctx = null, master = null, currentId = null, nodes = [], timers = [];
+  var ctx = null, master = null, currentId = null, currentOut = null, nodes = [], timers = [];
   var muted = false;
 
   function ensure() {
@@ -24,7 +24,7 @@
       master.gain.value = muted ? 0 : 0.85;
       master.connect(ctx.destination);
     }
-    if (ctx.state === "suspended") ctx.resume();
+    if (ctx.state === "suspended") { var rp = ctx.resume(); if (rp && rp.catch) rp.catch(function () {}); }
     return true;
   }
   function track(n) { nodes.push(n); return n; }
@@ -148,7 +148,7 @@
 
   function stop(fadeSec) {
     timers.forEach(clearInterval); timers = [];
-    var old = nodes; nodes = []; currentId = null;
+    var old = nodes; nodes = []; currentId = null; currentOut = null;
     if (!ctx || !old.length) return;
     var t = ctx.currentTime, fade = fadeSec == null ? 0.35 : fadeSec;
     old.forEach(function (n) {
@@ -163,16 +163,21 @@
       });
     }, fade * 1000 + 120);
   }
-  function play(id) {
+  function play(id, volume) {
     if (!SYNTH[id]) return false;
-    if (currentId === id) return true;
+    var vol = volume == null ? 0.9 : Math.max(0, Math.min(1, volume));
     if (!ensure()) return false;
+    if (currentId === id && currentOut) {
+      currentOut.gain.cancelScheduledValues(ctx.currentTime);
+      currentOut.gain.setTargetAtTime(vol, ctx.currentTime, 0.15);
+      return true;
+    }
     stop(0.25);
     var out = gain(0);
     out.connect(master);
     out.gain.setValueAtTime(0, ctx.currentTime);
-    out.gain.linearRampToValueAtTime(0.9, ctx.currentTime + 0.6); /* 淡入 */
-    currentId = id;
+    out.gain.linearRampToValueAtTime(vol, ctx.currentTime + 0.6); /* 淡入 */
+    currentId = id; currentOut = out;
     SYNTH[id](out);
     return true;
   }
