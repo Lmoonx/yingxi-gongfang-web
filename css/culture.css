@@ -23,3 +23,9 @@
 .cul-card p{color:var(--ink-2);font-size:13.5px;line-height:1.65;margin-bottom:10px}
 .cul-card .tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 @media (max-width:1000px){.culture-grid{grid-template-columns:1fr}}
+
+.detail .detail-art{overflow:hidden}
+.detail .detail-img{width:100%;height:100%;object-fit:cover}
+.cul-card .thumb{overflow:hidden}
+.cul-card .thumb-img{width:100%;height:100%;object-fit:cover}
+.source a,.cul-card a.source{color:inherit;text-decoration:underline dotted}

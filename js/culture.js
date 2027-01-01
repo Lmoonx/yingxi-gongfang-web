@@ -12,6 +12,16 @@
   var cat = "role";
   var current = YXData.culture.find(function (c) { return c.id === "cul-dan"; });
 
+  function imgOf(item, cls) {
+    var uri = item.image && window.YX_IMAGES && YX_IMAGES[item.image];
+    return uri ? '<img class="' + cls + '" src="' + uri + '" alt="' + item.title +
+      '" onerror="this.remove()">' : ""; // data URI 不会加载失败；无图时回退剪影
+  }
+  function sourceHtml(item) {
+    return item.sourceUrl ? '<a class="source" href="' + item.sourceUrl +
+      '" target="_blank" rel="noopener">' + item.source + "</a>"
+      : '<span class="source">' + item.source + "</span>";
+  }
   function roleOf(item) {
     var a = item.roleId ? YXData.assetById(item.roleId) : null;
     return a && a.role ? a.role : "dan";
@@ -28,12 +38,12 @@
   function renderDetail() {
     document.getElementById("detail").innerHTML =
       '<span class="now-tag">当前条目</span>' +
-      '<div class="detail-art">' + Puppets.svg(roleOf(current)) + "</div>" +
+      '<div class="detail-art">' + (imgOf(current, "detail-img") || Puppets.svg(roleOf(current))) + "</div>" +
       "<h2>" + current.title + "</h2><p>" + current.detail + "</p>" +
       '<div class="tags">' + current.tags.map(function (t) {
         return '<span class="tag">' + t + "</span>";
       }).join("") + "</div>" +
-      '<p class="source">' + current.source + "</p>";
+      "<p>" + sourceHtml(current) + "</p>";
     var btn = document.getElementById("createBtn");
     if (current.roleId) {
       btn.textContent = "用" + current.title.split("·")[1].trim() + "这个角色创作 →";
@@ -53,12 +63,12 @@
     document.getElementById("cardGrid").innerHTML = list.map(function (c) {
       return '<button class="panel cul-card' + (c.id === current.id ? " on" : "") +
         '" data-id="' + c.id + '">' +
-        '<span class="thumb">' + Puppets.svg(roleOf(c)) + "</span>" +
+        '<span class="thumb">' + (imgOf(c, "thumb-img") || Puppets.svg(roleOf(c))) + "</span>" +
         "<span><h3>" + c.title + "</h3><p>" + c.summary + "</p>" +
         '<span class="tags">' + c.tags.map(function (t) {
           return '<span class="tag">' + t + "</span>";
         }).join("") + "</span>" +
-        '<span class="source">' + c.source + "</span></span></button>";
+        sourceHtml(c) + "</span></button>";
     }).join("") || '<div class="panel empty">该分类暂无条目</div>';
     document.querySelectorAll(".cul-card").forEach(function (b) {
       b.onclick = function () {

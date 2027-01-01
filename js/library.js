@@ -20,6 +20,9 @@
   }
 
   function art(asset) {
+    var uri = asset.image && window.YX_IMAGES && YX_IMAGES[asset.image];
+    if (uri) return '<img class="asset-img" src="' + uri + '" alt="' + asset.name +
+      '" onerror="this.remove()">'; // data URI 不会加载失败；无图时回退剪影/字形
     if (asset.type === "role") return Puppets.svg(asset.role);
     var glyph = { action: "动", scene: "景", sound: "♪" }[asset.type] || "影";
     return '<span class="glyph">' + glyph + "</span>";
@@ -93,7 +96,8 @@
         '<div class="tags">' + a.tags.map(function (t) {
           return '<span class="tag">' + t + "</span>";
         }).join("") + "</div><p>" + a.desc + "</p>" +
-        '<p class="source">' + a.source + "</p>" +
+        '<p class="source">' + (a.sourceUrl ? '<a href="' + a.sourceUrl +
+        '" target="_blank" rel="noopener">' + a.source + "</a>" : a.source) + "</p>" +
         '<button class="btn btn-sm ' + (isSel ? "btn-ghost" : "btn-primary") +
         ' add-btn" data-id="' + a.id + '">' +
         (isSel ? "移出已选" : "加入剧本") + "</button></article>";
