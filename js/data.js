@@ -20,17 +20,17 @@
       tags: ["旦", "传统", "湖边"], compatibleWith: ["scene-duanqiao", "scene-huating"],
       image: "role-qingyi", source: "来源：知乎图片",
       sourceUrl: "https://pic1.zhimg.com/v2-a048f69128cb0591c5bc64cf262a0315_480w.jpg",
-      desc: "端庄正旦，发髻珠花、水袖长裙，掩面与回眸最见功力。" },
+      desc: "端庄正旦，发髻珠花、水袖长裙，掩面与回眸最见功力。本幕饰白娘子。" },
     { id: "role-huadan", type: "role", role: "dan", name: "旦角 · 花旦",
-      tags: ["旦", "清新", "庭院"], compatibleWith: ["scene-huating", "scene-jieshi"],
+      tags: ["旦", "清新", "庭院"], compatibleWith: ["scene-huating", "scene-jieshi", "scene-duanqiao"],
       image: "role-huadan", source: "来源：Christen 摄影图库",
       sourceUrl: "https://assets.christen.cn/picture.php?/260/categories/posted-monthly-list-2023",
-      desc: "活泼俏丽，衣纹繁复，动作灵动，多用于欢快场面。" },
+      desc: "活泼俏丽，衣纹繁复，动作灵动，多用于欢快场面。本幕饰小青。" },
     { id: "role-xiaosheng", type: "role", role: "sheng", name: "生角 · 小生",
       tags: ["生", "传统", "湖边"], compatibleWith: ["scene-duanqiao", "scene-huating"],
       image: "role-xiaosheng", source: "来源：中国故事网",
       sourceUrl: "https://www.chinastory.cn/PCywdbk/english/v1/detail/20190723/1012700000042741563855154207406031_1.html",
-      desc: "男性角色，巾帽折扇，多为书生与青年才俊，动作儒雅克制。" },
+      desc: "男性角色，巾帽折扇，多为书生与青年才俊，动作儒雅克制。本幕饰许仙。" },
     { id: "role-hualian", type: "role", role: "jing", name: "净角 · 花脸",
       tags: ["净", "传统", "山林"], compatibleWith: ["scene-shanlin", "scene-jieshi"],
       image: "role-hualian", source: "来源：中国故事网",
@@ -40,7 +40,7 @@
       tags: ["丑", "清新", "湖边"], compatibleWith: ["scene-duanqiao"],
       image: "role-chuanfu", source: "来源：红动中国",
       sourceUrl: "https://so.redocn.com/ren/c2bfcdb7c8cb.htm",
-      desc: "诙谐滑稽的角色，小帽短打，动作夸张跳脱，常负责打趣与转场。" },
+      desc: "诙谐滑稽的角色，小帽短打，动作夸张跳脱，常负责打趣与转场。本幕饰船夫。" },
     /* ---- 动作 ---- */
     { id: "act-enter", type: "action", name: "缓步入场", anim: "act-enter",
       tags: ["入场"], compatibleWith: [], source: "来源：小组自制预设动作",
@@ -59,7 +59,7 @@
       desc: "低头掩面，身体缓缓摇动，表羞怯或悲伤。" },
     /* ---- 场景 ---- */
     { id: "scene-duanqiao", type: "scene", name: "场景 · 断桥湖畔",
-      tags: ["湖边", "传统"], compatibleWith: ["role-qingyi", "role-xiaosheng", "role-chuanfu", "snd-rain"],
+      tags: ["湖边", "传统"], compatibleWith: ["role-qingyi", "role-xiaosheng", "role-huadan", "role-chuanfu", "snd-rain", "snd-strings"],
       image: "scene-duanqiao", source: "来源：蜂鸟摄影论坛",
       sourceUrl: "https://dz.pop-photo.com.cn:443/forum.php?mod=viewthread&tid=4892525",
       desc: "湖畔断桥、远山圆月，适合相遇与重逢。" },
@@ -83,7 +83,7 @@
       tags: ["环境", "湖边"], compatibleWith: ["scene-duanqiao"],
       source: "来源：小组自制音效（示例，待替换）", desc: "细雨落在湖面的环境声，循环播放。" },
     { id: "snd-strings", type: "sound", name: "弦乐慢板",
-      tags: ["配乐", "抒情"], compatibleWith: [],
+      tags: ["配乐", "抒情"], compatibleWith: ["scene-duanqiao", "scene-huating"],
       source: "来源：小组自制音效（示例，待替换）", desc: "缓慢弦乐，托住抒情对白。" },
     { id: "snd-gong", type: "sound", name: "锣鼓点",
       tags: ["配乐", "热闹"], compatibleWith: ["scene-jieshi", "scene-shanlin"],
@@ -162,8 +162,9 @@
       sourceUrl: "http://www.chinaquhua.cn/culture/47/huaxianpiyingzhizuojiyi.html" },
     /* ---- 经典剧目 ---- */
     { id: "cul-baishe", cat: "opera", title: "经典剧目《白蛇传》", image: "role-qingyi",
+      roleId: "role-qingyi", templateId: "tpl-baishe",
       summary: "断桥重逢是常演桥段，唐山皮影代表剧目之一。",
-      detail: "《白蛇传》是多地皮影的保留剧目，唐山皮影的代表剧目中就有它。断桥一折里白娘子与许仙雨幕重逢，相遇、定情、重逢的段落结构清晰，适合作为第一次创作的模板——本站示例作品《白蛇·断桥》即取材于此。",
+      detail: "《白蛇传》是多地皮影的保留剧目，唐山皮影的代表剧目中就有它。断桥一折里白娘子与许仙雨幕重逢，相遇、定情、重逢的段落结构清晰，本站已编成完整一幕《白蛇传·断桥》（9 片段、约 3 分钟）：点下方可直接观看示例演出，或照着模板自己编一幕。",
       tags: ["经典剧目"], source: "来源：汉程艺术 · 戏曲百科",
       sourceUrl: "https://www.okhttp.com/baike/yishu/xiju_tangshanpiying.shtml" },
     { id: "cul-xiyou", cat: "opera", title: "经典剧目《三打白骨精》", image: "img-xiyou-case",
@@ -178,33 +179,75 @@
       sourceUrl: "https://www.okhttp.com/baike/yishu/xiju_tangshanpiying.shtml" }
   ];
 
+  /* 一幕完整剧《白蛇传·断桥》：9 片段、合计 180 秒。
+     角色对应：青衣=白娘子 / 小生=许仙 / 花旦=小青 / 丑角船夫=船夫。
+     示例作品用完整对白；模板为同幕填空版（关键对白留空位提示）。
+     完整文字稿见 docs/剧本-白蛇传断桥.md，三处须同步修改。 */
+  var baisheSegments = [
+    { id: "seg-b1", title: "定场 · 西湖春晓", sceneId: "scene-duanqiao", soundId: "snd-bird", duration: 18,
+      actors: [{ roleId: "role-qingyi", actionId: "act-enter", position: "left" },
+               { roleId: "role-huadan", actionId: "act-walk", position: "center" }],
+      dialogue: "旁白：西湖三月，桃红柳绿。白娘子与小青化作人形，来人间走一走。小青：姐姐你看，断桥边的桃花开得正好！" },
+    { id: "seg-b2", title: "相遇 · 桥头避雨", sceneId: "scene-duanqiao", soundId: "snd-rain", duration: 20,
+      actors: [{ roleId: "role-qingyi", actionId: "act-sway", position: "left" },
+               { roleId: "role-xiaosheng", actionId: "act-enter", position: "right" }],
+      dialogue: "旁白：天色忽变，细雨如丝。许仙：姑娘，雨下大了，这把伞先借与你们遮一遮。" },
+    { id: "seg-b3", title: "借伞 · 一见倾心", sceneId: "scene-duanqiao", soundId: "snd-strings", duration: 20,
+      actors: [{ roleId: "role-qingyi", actionId: "act-wave", position: "left" },
+               { roleId: "role-xiaosheng", actionId: "act-pose", position: "right" }],
+      dialogue: "白娘子：多谢公子。敢问公子高姓，家住何方？许仙：小生许仙，就住在清波门双茶坊巷。" },
+    { id: "seg-b4", title: "同舟 · 船夫打趣", sceneId: "scene-duanqiao", soundId: "snd-rain", duration: 22,
+      actors: [{ roleId: "role-qingyi", actionId: "act-pose", position: "left" },
+               { roleId: "role-chuanfu", actionId: "act-wave", position: "center" },
+               { roleId: "role-xiaosheng", actionId: "act-sway", position: "right" }],
+      dialogue: "船夫：二位客官，伞下同舟，可是天大的缘分哟！小青（幕后）：船家好一张巧嘴，快些摇你的船吧。" },
+    { id: "seg-b5", title: "定情 · 伞下之约", sceneId: "scene-huating", soundId: "snd-strings", duration: 20,
+      actors: [{ roleId: "role-qingyi", actionId: "act-pose", position: "left" },
+               { roleId: "role-xiaosheng", actionId: "act-wave", position: "right" }],
+      dialogue: "白娘子：明日我备下酒菜，答谢公子借伞之情。许仙：姑娘盛情，许仙一定准时赴约。" },
+    { id: "seg-b6", title: "风波 · 别后相思", sceneId: "scene-duanqiao", soundId: "snd-rain", duration: 18,
+      actors: [{ roleId: "role-qingyi", actionId: "act-sway", position: "left" },
+               { roleId: "role-huadan", actionId: "act-enter", position: "center" }],
+      dialogue: "旁白：数月之后，许仙远行，白娘子日日登桥远望。小青：姐姐，雨又下了，他会不会回来？" },
+    { id: "seg-b7", title: "重逢 · 断桥残雪", sceneId: "scene-duanqiao", soundId: "snd-rain", duration: 24,
+      actors: [{ roleId: "role-qingyi", actionId: "act-sway", position: "left" },
+               { roleId: "role-huadan", actionId: "act-wave", position: "center" },
+               { roleId: "role-xiaosheng", actionId: "act-enter", position: "right" }],
+      dialogue: "白娘子：官人，你看这断桥残雪，可是当年模样？许仙：娘子，是我糊涂，让你受苦了。" },
+    { id: "seg-b8", title: "互诉 · 雨过天青", sceneId: "scene-duanqiao", soundId: "snd-strings", duration: 22,
+      actors: [{ roleId: "role-qingyi", actionId: "act-pose", position: "left" },
+               { roleId: "role-xiaosheng", actionId: "act-wave", position: "right" }],
+      dialogue: "白娘子：往事不必再提，你我夫妻同心，便胜过千言万语。许仙：从今往后，再不与你分离。" },
+    { id: "seg-b9", title: "携手 · 同归", sceneId: "scene-huating", soundId: "snd-bird", duration: 16,
+      actors: [{ roleId: "role-qingyi", actionId: "act-walk", position: "left" },
+               { roleId: "role-xiaosheng", actionId: "act-walk", position: "center" },
+               { roleId: "role-huadan", actionId: "act-wave", position: "right" }],
+      dialogue: "旁白：雨过天青，湖光如镜。三人携手同归，断桥边又传来笑语声声。（幕落）" }
+  ];
+
+  /* 模板填空版：同幕结构，关键对白留空位，其余完整 */
+  var baisheTemplateSegments = JSON.parse(JSON.stringify(baisheSegments));
+  var baisheBlanks = {
+    "seg-b2": "旁白：天色忽变，细雨如丝。许仙：【填：许仙借伞时说的话】",
+    "seg-b3": "白娘子：【填：白娘子道谢，并问许仙姓名住处】许仙：小生许仙，就住在清波门双茶坊巷。",
+    "seg-b4": "船夫：【填：船夫打趣二人的话】小青（幕后）：船家好一张巧嘴，快些摇你的船吧。",
+    "seg-b7": "白娘子：官人，你看这断桥残雪，可是当年模样？许仙：【填：许仙重逢时认错的话】",
+    "seg-b8": "白娘子：【填：白娘子宽慰许仙的话】许仙：从今往后，再不与你分离。"
+  };
+  baisheTemplateSegments.forEach(function (seg) {
+    seg.id = seg.id.replace("seg-b", "seg-t");
+    if (baisheBlanks["seg-b" + seg.id.slice(5)]) {
+      seg.dialogue = baisheBlanks["seg-b" + seg.id.slice(5)];
+    }
+  });
+
   /* 剧本模板 templates：编排页「模板填空」入口载入，
      segments 结构与 work.segments 相同（见接口约定） */
   var templates = [
-    { id: "tpl-baishe", name: "模板 · 湖畔相遇（5 片段）",
-      desc: "相遇—定情—重逢—互诉—携手，适合双人抒情短剧。",
-      segments: [
-        { id: "seg-t1", title: "湖边相遇", sceneId: "scene-duanqiao", soundId: "snd-rain", duration: 6,
-          actors: [{ roleId: "role-qingyi", actionId: "act-enter", position: "left" },
-                   { roleId: "role-xiaosheng", actionId: "act-walk", position: "right" }],
-          dialogue: "青衣入场，小生撑伞而至。" },
-        { id: "seg-t2", title: "借伞定情", sceneId: "scene-duanqiao", soundId: "snd-strings", duration: 7,
-          actors: [{ roleId: "role-qingyi", actionId: "act-wave", position: "left" },
-                   { roleId: "role-xiaosheng", actionId: "act-pose", position: "right" }],
-          dialogue: "船夫打趣，两人同乘一舟。" },
-        { id: "seg-t3", title: "断桥重逢", sceneId: "scene-duanqiao", soundId: "snd-rain", duration: 8,
-          actors: [{ roleId: "role-qingyi", actionId: "act-sway", position: "left" },
-                   { roleId: "role-xiaosheng", actionId: "act-enter", position: "right" }],
-          dialogue: "白娘子：官人，你看这断桥残雪，可是当年模样？" },
-        { id: "seg-t4", title: "互诉衷肠", sceneId: "scene-duanqiao", soundId: "snd-strings", duration: 6,
-          actors: [{ roleId: "role-qingyi", actionId: "act-pose", position: "left" },
-                   { roleId: "role-xiaosheng", actionId: "act-wave", position: "right" }],
-          dialogue: "弦乐渐起，灯影摇曳。" },
-        { id: "seg-t5", title: "携手归去", sceneId: "scene-duanqiao", soundId: "snd-strings", duration: 5,
-          actors: [{ roleId: "role-qingyi", actionId: "act-walk", position: "left" },
-                   { roleId: "role-xiaosheng", actionId: "act-walk", position: "right" }],
-          dialogue: "两人并肩下场，幕落。" }
-      ] },
+    { id: "tpl-baishe", name: "模板 · 白蛇传·断桥（完整一幕 · 9 片段）",
+      workTitle: "《白蛇传·断桥》",
+      desc: "定场—相遇—借伞定情—断桥重逢—互诉—携手同归，约 3 分钟，关键对白留空待填。",
+      segments: baisheTemplateSegments },
     { id: "tpl-denghui", name: "模板 · 灯会夜游（4 片段）",
       desc: "入场—观灯—相遇—亮相，适合热闹场面。",
       segments: [
@@ -225,15 +268,15 @@
       ] }
   ];
 
-  /* 示例作品：主页「示例剧目」载入，主页/预览演示用 */
+  /* 示例作品：完整一幕，主页「示例剧目」点开直接播放 */
   var sampleWork = {
     id: "work-sample-baishe",
-    title: "《白蛇·断桥》",
+    title: "《白蛇传·断桥》",
     cover: "",
-    intro: "断桥残雪，雨幕重逢。示例作品，可照着模仿编排。",
+    intro: "西湖借伞定情，断桥雨幕重逢。完整一幕 9 个片段，约 3 分钟，可照着模板自己编。",
     status: "done",
     updatedAt: "2027-01-01T12:00:00.000Z",
-    segments: JSON.parse(JSON.stringify(templates[0].segments))
+    segments: JSON.parse(JSON.stringify(baisheSegments))
   };
 
   function assetById(id) {

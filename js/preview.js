@@ -13,8 +13,7 @@
     work = JSON.parse(JSON.stringify(YXData.sampleWork));
   }
 
-  var cur = Math.min(2, work.segments.length - 1);
-  if (cur < 0) cur = 0;
+  var cur = 0; // 完整一幕从第 1 片段播起
   var playing = false, timer = null, elapsedInSeg = 0;
 
   var playBtn = document.getElementById("playBtn");
@@ -27,7 +26,8 @@
   }
   function fmt(sec) {
     sec = Math.max(0, Math.round(sec));
-    return "00:" + (sec < 10 ? "0" : "") + sec;
+    var m = Math.floor(sec / 60), r = sec % 60;
+    return m + ":" + (r < 10 ? "0" : "") + r;
   }
   function render() {
     var s = work.segments[cur];
@@ -62,16 +62,27 @@
     document.querySelectorAll(".seg-row").forEach(function (el) {
       el.onclick = function () { jump(+el.dataset.i); };
     });
-    playBtn.textContent = playing ? "⏸" : "▶";
+    var ended = !playing && cur === work.segments.length - 1 &&
+      elapsedInSeg >= (+work.segments[cur].duration || 1);
+    playBtn.textContent = playing ? "⏸" : (ended ? "↺" : "▶");
+    playBtn.title = ended ? "重新播放整幕" : "播放 / 暂停";
   }
   function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
   function tick() {
     elapsedInSeg += 0.25;
     if (elapsedInSeg >= (+work.segments[cur].duration || 1)) {
-      if (cur < work.segments.length - 1) { cur++; elapsedInSeg = 0; }
-      else { pause(); elapsedInSeg = +work.segments[cur].duration || 0; }
+      if (cur < work.segments.length - 1) { cur++; elapsedInSeg = 0; render(); return; }
+      pause(); elapsedInSeg = +work.segments[cur].duration || 0; render(); return;
     }
-    render();
+    // 片段内只更新进度条与时间标签，舞台动画不重启
+    var segEl = document.querySelectorAll(".progress .seg")[cur];
+    if (segEl) segEl.firstChild.style.width =
+      Math.min(100, elapsedInSeg / (+work.segments[cur].duration || 1) * 100) + "%";
+    var before = work.segments.slice(0, cur)
+      .reduce(function (sum, x) { return sum + (+x.duration || 0); }, 0);
+    document.getElementById("timeLabel").textContent =
+      "片段 " + (cur + 1) + " · " + fmt(before + elapsedInSeg) +
+      " / " + fmt(totalDuration());
   }
   function play() {
     if (cur === work.segments.length - 1 &&

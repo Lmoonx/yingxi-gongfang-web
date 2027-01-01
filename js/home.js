@@ -71,14 +71,17 @@
     worksBox.innerHTML = '<div class="empty">完成并保存的作品会出现在这里</div>';
   }
 
+  var sampleTotal = YXData.sampleWork.segments
+    .reduce(function (sum, x) { return sum + (+x.duration || 0); }, 0);
   document.getElementById("sampleBox").innerHTML =
+    '<div class="sample-row"><a href="preview.html?sample=1">《白蛇传·断桥》</a>' +
+    "<span>完整一幕 · " + YXData.sampleWork.segments.length + " 片段 · 约 " +
+    Math.round(sampleTotal / 60 * 10) / 10 + " 分钟 · 直接播放</span></div>" +
     YXData.templates.map(function (t) {
       return '<div class="sample-row"><a href="editor.html?template=' + t.id + '">' +
-        t.name.replace("模板 · ", "《").replace(/（.*$/, "》") +
-        "</a><span>模板剧 · " + t.segments.length + " 片段</span></div>";
-    }).join("") +
-    '<div class="sample-row"><a href="preview.html?sample=1">《白蛇·断桥》</a>' +
-    "<span>示例作品 · 直接播放</span></div>";
+        (t.workTitle || t.name) + "</a><span>模板填空 · " +
+        t.segments.length + " 片段</span></div>";
+    }).join("");
 
   document.getElementById("sampleBtn").onclick = function () {
     location.href = "preview.html?sample=1";

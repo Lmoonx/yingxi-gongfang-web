@@ -43,9 +43,21 @@
       '<div class="tags">' + current.tags.map(function (t) {
         return '<span class="tag">' + t + "</span>";
       }).join("") + "</div>" +
-      "<p>" + sourceHtml(current) + "</p>";
+      "<p>" + sourceHtml(current) + "</p>" +
+      (current.templateId
+        ? '<div class="detail-links">' +
+          '<a class="btn btn-ghost btn-sm" href="preview.html?sample=1">▶ 观看示例演出《白蛇传·断桥》</a>' +
+          '<a class="btn btn-ghost btn-sm" href="library.html?role=' +
+            encodeURIComponent(current.roleId || "role-qingyi") + '">去素材库选本幕角色 →</a></div>'
+        : "");
     var btn = document.getElementById("createBtn");
-    if (current.roleId) {
+    if (current.templateId) {
+      btn.textContent = "照着这出剧编一幕 →";
+      btn.disabled = false;
+      btn.onclick = function () {
+        location.href = "editor.html?template=" + encodeURIComponent(current.templateId);
+      };
+    } else if (current.roleId) {
       btn.textContent = "用" + current.title.split("·")[1].trim() + "这个角色创作 →";
       btn.disabled = false;
       btn.onclick = function () {

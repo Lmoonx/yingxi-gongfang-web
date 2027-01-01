@@ -20,18 +20,23 @@
   }
   function fromTemplate(tpl) {
     return { id: Store.newId("work"),
-      title: "《" + tpl.name.replace(/^模板 · /, "").replace(/（.*$/, "") + "》",
+      title: tpl.workTitle ||
+        ("《" + tpl.name.replace(/^模板 · /, "").replace(/（.*$/, "") + "》"),
       cover: "", intro: tpl.desc, status: "draft", updatedAt: "",
       segments: JSON.parse(JSON.stringify(tpl.segments)) };
   }
 
   var work;
-  if (params.get("new")) work = blankWork();
+  if (params.get("new")) {
+    // 新建默认载入完整一幕《白蛇传·断桥》模板，可直接改对白续编；
+    // 想从零开始可用上方模板下拉切换或删片段
+    work = fromTemplate(YXData.templates[0]);
+  }
   else if (params.get("template")) {
     var tpl = YXData.templates.find(function (t) { return t.id === params.get("template"); });
     work = tpl ? fromTemplate(tpl) : (Store.getDraft() || blankWork());
   } else work = Store.getDraft() || fromTemplate(YXData.templates[0]);
-  var cur = Math.min(2, work.segments.length - 1); // 默认停在第 3 片段（与设计稿一致）
+  var cur = 0; // 从第 1 片段开始编
   if (cur < 0) cur = 0;
 
   var titleInput = document.getElementById("workTitle");
