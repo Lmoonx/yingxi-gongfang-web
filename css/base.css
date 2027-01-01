@@ -143,3 +143,49 @@ h1.page-title{font-family:var(--font-title);font-weight:600;font-size:30px;
   letter-spacing:.06em;margin:30px 0 6px}
 .page-sub{color:var(--ink-2);font-size:15px;margin-bottom:22px}
 .empty{padding:34px;text-align:center;color:var(--ink-3);font-size:15px}
+
+/* ---------- 程序化剪影场景背景 + 关节动作（完善 2/3/4/7） ---------- */
+.stage .scene-bg{position:absolute;inset:0}
+.stage .scene-bg .scene-svg{width:100%;height:100%;display:block}
+.stage .actor{z-index:2}
+.stage .subtitle{z-index:3}
+.puppet-svg .part{transform-box:view-box}
+@keyframes j-wave{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(-52deg)}}
+@keyframes j-wave-fore{0%,100%{transform:rotate(0)}50%{transform:rotate(-34deg)}}
+@keyframes j-bow{0%,100%{transform:rotate(0)}50%{transform:rotate(13deg)}}
+@keyframes j-bow-arm{0%,100%{transform:rotate(0)}50%{transform:rotate(-38deg)}}
+@keyframes j-cover{0%,100%{transform:rotate(-58deg)}50%{transform:rotate(-72deg)}}
+@keyframes j-head-bow{0%,100%{transform:rotate(6deg)}50%{transform:rotate(14deg)}}
+@keyframes j-pose-arm{0%{transform:rotate(24deg)}60%,100%{transform:rotate(-46deg)}}
+@keyframes j-pose-arm-b{0%{transform:rotate(-24deg)}60%,100%{transform:rotate(40deg)}}
+@keyframes j-leg-a{0%,100%{transform:rotate(11deg)}50%{transform:rotate(-11deg)}}
+@keyframes j-leg-b{0%,100%{transform:rotate(-11deg)}50%{transform:rotate(11deg)}}
+@keyframes act-turn{0%{transform:scaleX(1)}50%{transform:scaleX(-1)}100%{transform:scaleX(1)}}
+@keyframes act-sit{0%{transform:translateY(0)}100%{transform:translateY(13%)}}
+@keyframes act-fight{0%,100%{transform:translateX(0)}25%{transform:translateX(16px)}75%{transform:translateX(-10px)}}
+@keyframes j-fight-a{0%,100%{transform:rotate(-70deg)}50%{transform:rotate(18deg)}}
+@keyframes j-fight-b{0%,100%{transform:rotate(24deg)}50%{transform:rotate(-64deg)}}
+@keyframes act-curtain{0%,100%{transform:rotate(0)}50%{transform:rotate(9deg)}}
+.act-wave .part-arm-front{animation:j-wave 1.1s ease-in-out infinite}
+.act-wave .part-forearm-front{animation:j-wave-fore 1.1s ease-in-out infinite}
+.act-bow{animation:j-bow 2.2s ease-in-out infinite;transform-origin:50% 92%}
+.act-bow .part-arm-front{animation:j-bow-arm 2.2s ease-in-out infinite}
+.act-bow .part-head{animation:j-head-bow 2.2s ease-in-out infinite}
+.act-sway .part-forearm-front{animation:j-cover 3.2s ease-in-out infinite}
+.act-sway .part-head{animation:j-head-bow 3.2s ease-in-out infinite}
+.act-pose .part-arm-front{animation:j-pose-arm .9s ease both}
+.act-pose .part-arm-back{animation:j-pose-arm-b .9s ease both}
+.act-walk .part-leg-l{animation:j-leg-a .62s ease-in-out infinite}
+.act-walk .part-leg-r{animation:j-leg-b .62s ease-in-out infinite}
+.act-walk .part-arm-front{animation:j-leg-b .62s ease-in-out infinite}
+.act-walk .part-arm-back{animation:j-leg-a .62s ease-in-out infinite}
+.act-turn{animation:act-turn 1.6s ease-in-out infinite}
+.act-sit{animation:act-sit 1s ease both}
+.act-sit .part-leg-l{transform:rotate(38deg)}
+.act-sit .part-leg-r{transform:rotate(-30deg)}
+.act-fight{animation:act-fight .7s ease-in-out infinite}
+.act-fight .part-arm-front{animation:j-fight-a .45s ease-in-out infinite}
+.act-fight .part-arm-back{animation:j-fight-b .45s ease-in-out infinite}
+.act-curtain{animation:act-curtain 2.6s ease-in-out infinite;transform-origin:50% 92%}
+.act-curtain .part-arm-front{animation:j-pose-arm 2.6s ease-in-out infinite}
+.act-curtain .part-arm-back{animation:j-pose-arm-b 2.6s ease-in-out infinite}

@@ -32,3 +32,5 @@
   font-size:14.5px;outline:none;margin-bottom:11px}
 .side textarea{resize:vertical;min-height:58px;line-height:1.6}
 @media (max-width:1000px){.preview-grid{grid-template-columns:1fr}}
+.stage .subtitle .line{opacity:.55;transition:opacity .3s}
+.stage .subtitle .line.on{opacity:1;color:#f2d492}

@@ -15,6 +15,60 @@
 
   var cur = 0; // 完整一幕从第 1 片段播起
   var playing = false, timer = null, elapsedInSeg = 0;
+  var muted = false, speechPaused = false;
+
+  /* ---- 旁白/对白配音（speechSynthesis 合成，音高语速区分角色） ---- */
+  var VOICES = {
+    "旁白": { pitch: 0.95, rate: 0.95 }, "白娘子": { pitch: 1.35, rate: 0.92 },
+    "小青": { pitch: 1.55, rate: 1.05 }, "许仙": { pitch: 0.82, rate: 0.95 },
+    "船夫": { pitch: 0.68, rate: 1.02 }
+  };
+  function linesOf(seg) {
+    var text = seg.dialogue || "";
+    var re = /(旁白|白娘子|小青(?:（幕后）)?|许仙|船夫)[:：]/g;
+    var marks = [], m;
+    while ((m = re.exec(text))) marks.push({ who: m[1], at: m.index, end: re.lastIndex });
+    if (!marks.length) return text ? [{ who: "旁白", text: text }] : [];
+    return marks.map(function (mk, i) {
+      var end = i + 1 < marks.length ? marks[i + 1].at : text.length;
+      return { who: mk.who.replace("（幕后）", ""),
+               text: text.slice(mk.end, end).trim(),
+               raw: text.slice(mk.at, end).trim() };
+    }).filter(function (l) { return l.text; });
+  }
+  function highlightLine(i) {
+    document.querySelectorAll(".subtitle .line").forEach(function (el, j) {
+      el.classList.toggle("on", i === j);
+    });
+  }
+  function speakSegment() {
+    if (muted || !window.speechSynthesis) return;
+    speechSynthesis.cancel(); speechPaused = false;
+    var seg = work.segments[cur], lines = linesOf(seg);
+    var chars = lines.reduce(function (n, l) { return n + l.text.length; }, 0);
+    var fit = Math.max(0.85, Math.min(1.45, chars / ((+seg.duration || 10) * 4.4)));
+    lines.forEach(function (l, i) {
+      var u = new SpeechSynthesisUtterance(l.text);
+      var v = VOICES[l.who] || VOICES["旁白"];
+      u.lang = "zh-CN"; u.pitch = v.pitch; u.rate = v.rate * fit;
+      var zh = speechSynthesis.getVoices().find(function (x) {
+        return x.lang && x.lang.indexOf("zh") === 0;
+      });
+      if (zh) u.voice = zh;
+      u.onstart = function () { highlightLine(i); };
+      speechSynthesis.speak(u);
+    });
+  }
+  function startSegmentAudio() {
+    var seg = work.segments[cur];
+    if (window.YXAudio && seg.soundId) YXAudio.play(seg.soundId);
+    speakSegment();
+  }
+  function stopSegmentAudio() {
+    if (window.YXAudio) YXAudio.stop();
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    speechPaused = false;
+  }
 
   var playBtn = document.getElementById("playBtn");
   document.getElementById("coverTitle").value = work.title;
@@ -35,7 +89,15 @@
     var sound = YXData.assetById(s.soundId);
     document.getElementById("soundNote").textContent =
       "当前片段音效：" + (sound ? sound.name : "无") +
-      "（骨架版为文字提示，真实播放待素材接入）· 统一舞台规范 16:9";
+      "（WebAudio 合成）· 旁白/对白为合成语音配音 · 统一舞台规范 16:9";
+    var sub = document.querySelector("#previewStage .subtitle");
+    if (sub) {
+      var lines = linesOf(s);
+      if (lines.length) sub.innerHTML = lines.map(function (l, i) {
+        return '<span class="line" data-i="' + i + '">' +
+          Puppets.escapeHtml(l.raw) + "</span>";
+      }).join("");
+    }
     document.getElementById("progress").innerHTML = work.segments.map(function (x, i) {
       var pct = i < cur ? 100 : (i === cur
         ? Math.min(100, elapsedInSeg / (+x.duration || 1) * 100) : 0);
@@ -71,8 +133,11 @@
   function tick() {
     elapsedInSeg += 0.25;
     if (elapsedInSeg >= (+work.segments[cur].duration || 1)) {
-      if (cur < work.segments.length - 1) { cur++; elapsedInSeg = 0; render(); return; }
-      pause(); elapsedInSeg = +work.segments[cur].duration || 0; render(); return;
+      if (cur < work.segments.length - 1) {
+        cur++; elapsedInSeg = 0; render(); startSegmentAudio(); return;
+      }
+      elapsedInSeg = +work.segments[cur].duration || 0;
+      playing = false; stopTimer(); stopSegmentAudio(); render(); return;
     }
     // 片段内只更新进度条与时间标签，舞台动画不重启
     var segEl = document.querySelectorAll(".progress .seg")[cur];
@@ -85,17 +150,28 @@
       " / " + fmt(totalDuration());
   }
   function play() {
-    if (cur === work.segments.length - 1 &&
-        elapsedInSeg >= (+work.segments[cur].duration || 1)) {
-      cur = 0; elapsedInSeg = 0;
-    }
+    var restart = cur === work.segments.length - 1 &&
+      elapsedInSeg >= (+work.segments[cur].duration || 1);
+    if (restart) { cur = 0; elapsedInSeg = 0; }
     playing = true; stopTimer();
     timer = setInterval(tick, 250); render();
+    if (speechPaused && window.speechSynthesis && !muted) {
+      speechSynthesis.resume(); speechPaused = false;
+      if (window.YXAudio) YXAudio.play(work.segments[cur].soundId);
+    } else startSegmentAudio();
   }
-  function pause() { playing = false; stopTimer(); render(); }
+  function pause() {
+    playing = false; stopTimer();
+    if (window.speechSynthesis && speechSynthesis.speaking) {
+      speechSynthesis.pause(); speechPaused = true;
+    }
+    if (window.YXAudio) YXAudio.stop();
+    render();
+  }
   function jump(i) {
     cur = Math.max(0, Math.min(work.segments.length - 1, i));
-    elapsedInSeg = 0; render();
+    elapsedInSeg = 0; stopSegmentAudio(); render();
+    if (playing) startSegmentAudio();
   }
   playBtn.onclick = function () { playing ? pause() : play(); };
   document.getElementById("prevBtn").onclick = function () { jump(cur - 1); };
@@ -105,8 +181,15 @@
     if (stage.requestFullscreen) stage.requestFullscreen();
   };
   document.getElementById("soundBtn").onclick = function () {
-    this.textContent = this.textContent === "音量" ? "静音" : "音量";
+    muted = !muted;
+    this.textContent = muted ? "已静音" : "音量";
+    if (window.YXAudio) YXAudio.setMuted(muted);
+    if (muted) {
+      if (window.speechSynthesis) speechSynthesis.cancel();
+      speechPaused = false;
+    } else if (playing) speakSegment();
   };
+  window.addEventListener("beforeunload", stopSegmentAudio);
   document.getElementById("exportBtn").onclick = function () {
     work.title = document.getElementById("coverTitle").value;
     work.intro = document.getElementById("coverIntro").value;

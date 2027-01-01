@@ -36,3 +36,12 @@ data URI 引用。正式汇报/公开传播前请再次核对各来源授权。
 | img-tangshan / role-chuanfu | 唐山皮影驴头人 | https://so.redocn.com/ren/c2bfcdb7c8cb.htm |
 | img-three-puppets | 三位影人并列 | https://f.sjds.net/a/463916.html |
 | img-xiyou-case / scene-huating | 西游题材影人展柜（后键为裁切） | https://www.eugeniusro.com/muzeul-pielii/ |
+
+## 程序生成素材（2027-01-01 初步完善）
+
+| 内容 | 生成方式 | 标识 |
+|---|---|---|
+| 四场景上色剪影（湖边断桥/中式庭院/山林/古街市） | js/puppets.js 程序化 SVG 绘制 | 页面标注「AI/程序生成」 |
+| 五角色关节分层矢量 | js/puppets.js 程序化 SVG，造型参考上表照片 | 小组自制 |
+| 九条音效 | js/audio.js WebAudio 程序化合成 | 页面标注「合成音效」 |
+| 有声讲解 / 旁白对白配音 | 浏览器 speechSynthesis 合成语音 | 页面标注「合成语音」 |

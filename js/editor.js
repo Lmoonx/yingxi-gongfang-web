@@ -57,9 +57,11 @@
           (a.id === value ? " selected" : "") + ">" + a.name + "</option>";
       }).join("");
   }
+  /* 与素材库同一形象：角色矢量 / 场景剪影（完善点 6） */
   function art(asset) {
-    if (asset.type === "role") return Puppets.svg(asset.role);
-    var glyph = { action: "动", scene: "景", sound: "♪" }[asset.type] || "影";
+    if (asset.type === "role") return Puppets.svgForAsset(asset);
+    if (asset.type === "scene") return Puppets.sceneSvg(asset.id);
+    var glyph = { action: "动", sound: "♪" }[asset.type] || "影";
     return '<span class="glyph">' + glyph + "</span>";
   }
 

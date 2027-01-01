@@ -19,13 +19,36 @@
     }
   }
 
+  /* 角色 = 关节分层矢量（完整全身）；场景 = 程序化上色剪影；
+     动作 = 人物小图演示；音效 = 字形 + 试听按钮 */
   function art(asset) {
-    var uri = asset.image && window.YX_IMAGES && YX_IMAGES[asset.image];
-    if (uri) return '<img class="asset-img" src="' + uri + '" alt="' + asset.name +
-      '" onerror="this.remove()">'; // data URI 不会加载失败；无图时回退剪影/字形
-    if (asset.type === "role") return Puppets.svg(asset.role);
-    var glyph = { action: "动", scene: "景", sound: "♪" }[asset.type] || "影";
-    return '<span class="glyph">' + glyph + "</span>";
+    if (asset.type === "role") return Puppets.svgForAsset(asset);
+    if (asset.type === "scene") return Puppets.sceneSvg(asset.id);
+    if (asset.type === "action") {
+      var demoRole = asset.id === "act-fight" ? "jing" : "dan";
+      return '<div class="action-demo ' + asset.anim + '" data-anim="' + asset.anim +
+        '">' + Puppets.svg(demoRole) + "</div>";
+    }
+    return '<span class="glyph">♪</span>';
+  }
+  function extraBtn(a) {
+    if (a.type === "role")
+      return '<button class="btn btn-ghost btn-sm extra-btn pose-btn" data-id="' +
+        a.id + '">关节摆姿势（拖动预览）</button>';
+    if (a.type === "action")
+      return '<button class="btn btn-ghost btn-sm extra-btn replay-btn" data-id="' +
+        a.id + '">▶ 预览动作</button>' +
+        '<p class="source">适用行当：' + (a.roles || "通用") +
+        " · 建议时长 " + (a.duration || 3) + " 秒</p>";
+    if (a.type === "sound") {
+      var playing = window.YXAudio && YXAudio.current() === a.id;
+      return '<button class="btn btn-ghost btn-sm extra-btn audition-btn" data-id="' +
+        a.id + '">' + (playing ? "⏸ 停止试听" : "▶ 试听（合成音效）") + "</button>" +
+        '<p class="source">' + (a.loop ? "可循环" : "单次") + " · WebAudio 合成，离线可播</p>";
+    }
+    if (a.type === "scene")
+      return '<p class="source">上色剪影场景 · AI/程序生成，人物站位区留空</p>';
+    return "";
   }
   function recommendedIds() {
     var ids = [];
@@ -85,6 +108,8 @@
       if (keyword && (a.name + a.tags.join("")).indexOf(keyword) < 0) return false;
       return true;
     });
+    document.getElementById("assetGrid").className =
+      "asset-grid" + (type === "action" ? " actions" : "");
     document.getElementById("assetGrid").innerHTML = list.map(function (a) {
       var isSel = selected.indexOf(a.id) >= 0;
       var badge = isSel ? '<span class="badge">已加入剧本</span>'
@@ -98,12 +123,33 @@
         }).join("") + "</div><p>" + a.desc + "</p>" +
         '<p class="source">' + (a.sourceUrl ? '<a href="' + a.sourceUrl +
         '" target="_blank" rel="noopener">' + a.source + "</a>" : a.source) + "</p>" +
+        extraBtn(a) +
         '<button class="btn btn-sm ' + (isSel ? "btn-ghost" : "btn-primary") +
         ' add-btn" data-id="' + a.id + '">' +
         (isSel ? "移出已选" : "加入剧本") + "</button></article>";
     }).join("") || '<div class="panel empty">没有符合条件的素材，换个筛选试试</div>';
     document.querySelectorAll(".add-btn").forEach(function (b) {
       b.onclick = function () { toggle(b.dataset.id); };
+    });
+    document.querySelectorAll(".audition-btn").forEach(function (b) {
+      b.onclick = function () {
+        if (YXAudio.current() === b.dataset.id) YXAudio.stop();
+        else YXAudio.play(b.dataset.id);
+        renderGrid();
+      };
+    });
+    document.querySelectorAll(".replay-btn").forEach(function (b) {
+      b.onclick = function () {
+        var demo = b.closest(".asset-card").querySelector(".action-demo");
+        if (!demo) return;
+        var anim = demo.dataset.anim;
+        demo.classList.remove(anim);
+        void demo.offsetWidth; /* 重启动画 */
+        demo.classList.add(anim);
+      };
+    });
+    document.querySelectorAll(".pose-btn").forEach(function (b) {
+      b.onclick = function () { openPose(YXData.assetById(b.dataset.id)); };
     });
   }
   function renderSelected() {
@@ -143,6 +189,64 @@
         "与已选场景风格不适配，加入舞台后效果可能突兀，建议更换场景或角色。";
     } else { warn.hidden = true; }
   }
+  /* ---- 角色关节拖动预览（完善点 2） ---- */
+  var poseAngles = {};
+  function openPose(asset) {
+    if (!asset) return;
+    poseAngles = {};
+    document.getElementById("poseTitle").textContent = asset.name + " · 关节摆姿势";
+    var stage = document.getElementById("poseStage");
+    stage.innerHTML = Puppets.svgForAsset(asset, { interactive: true });
+    document.getElementById("poseMask").hidden = false;
+    var svgEl = stage.querySelector("svg");
+    svgEl.querySelectorAll(".joint-handle").forEach(function (h) {
+      h.addEventListener("pointerdown", function (e) {
+        e.preventDefault();
+        var joint = h.dataset.joint;
+        var pivot = h.dataset.pivot.split(",").map(Number);
+        var part = svgEl.querySelector(".part-" + joint);
+        var rect = svgEl.getBoundingClientRect();
+        var scale = 330 / rect.height;
+        var cx = rect.left + pivot[0] / 240 * rect.width;
+        var cy = rect.top + pivot[1] * scale;
+        var startAng = Math.atan2(e.clientY - cy, e.clientX - cx);
+        var base = poseAngles[joint] || 0;
+        function move(ev) {
+          var ang = Math.atan2(ev.clientY - cy, ev.clientX - cx);
+          var deg = base + (ang - startAng) * 180 / Math.PI;
+          deg = Math.max(-130, Math.min(130, deg));
+          poseAngles[joint] = deg;
+          part.setAttribute("transform",
+            "rotate(" + deg.toFixed(1) + " " + pivot[0] + " " + pivot[1] + ")");
+          h.setAttribute("transform",
+            "rotate(" + deg.toFixed(1) + " " + pivot[0] + " " + pivot[1] + ")");
+        }
+        function up() {
+          window.removeEventListener("pointermove", move);
+          window.removeEventListener("pointerup", up);
+        }
+        window.addEventListener("pointermove", move);
+        window.addEventListener("pointerup", up);
+      });
+    });
+  }
+  document.getElementById("poseReset").onclick = function () {
+    var title = document.getElementById("poseTitle").textContent;
+    var asset = YXData.assets.find(function (a) {
+      return title.indexOf(a.name) === 0;
+    });
+    if (asset) openPose(asset);
+  };
+  document.getElementById("poseClose").onclick = function () {
+    document.getElementById("poseMask").hidden = true;
+  };
+  document.getElementById("poseMask").addEventListener("click", function (e) {
+    if (e.target === this) this.hidden = true;
+  });
+  window.addEventListener("beforeunload", function () {
+    if (window.YXAudio) YXAudio.stop();
+  });
+
   function toggle(id) {
     var i = selected.indexOf(id);
     if (i >= 0) selected.splice(i, 1); else selected.push(id);

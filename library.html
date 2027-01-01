@@ -41,6 +41,17 @@
     </aside>
   </section>
 </main>
+<div class="pose-mask" id="poseMask" hidden>
+  <div class="panel pose-box">
+    <h3 id="poseTitle">关节摆姿势</h3>
+    <p class="pose-sub">拖动红色关节圈摆姿势（头 / 双臂 / 前臂），松手保持</p>
+    <div class="pose-stage" id="poseStage"></div>
+    <div class="pose-ops">
+      <button class="btn btn-ghost btn-sm" id="poseReset">恢复默认姿势</button>
+      <button class="btn btn-primary btn-sm" id="poseClose">完成</button>
+    </div>
+  </div>
+</div>
 <div class="page-actions">
   <a class="btn btn-ghost" href="culture.html">继续挑选动作</a>
   <a class="btn btn-primary" id="toEditor" href="editor.html">带着已选素材去编故事 →</a>
@@ -49,6 +60,7 @@
 <script src="js/images.js"></script>
 <script src="js/data.js"></script>
 <script src="js/puppets.js"></script>
+<script src="js/audio.js"></script>
 <script src="js/library.js"></script>
 </body>
 </html>

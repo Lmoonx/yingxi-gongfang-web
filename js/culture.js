@@ -1,4 +1,5 @@
-/* culture.js —— 介绍页逻辑。契约：YXData.culture；输出 library.html?role= */
+/* culture.js —— 介绍页逻辑（完善点 1：体系总览 + 有声讲解）。
+   契约：YXData.culture / cultureSystems；输出 library.html?role= */
 (function () {
   "use strict";
   Store.renderTopbar(1);
@@ -12,10 +13,45 @@
   var cat = "role";
   var current = YXData.culture.find(function (c) { return c.id === "cul-dan"; });
 
+  /* ---- 有声讲解：speechSynthesis 中文合成语音 ---- */
+  var speaking = false, paused = false;
+  function stopNarrate() {
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    speaking = false; paused = false;
+    var b = document.getElementById("narrateBtn");
+    if (b) b.textContent = "▶ 有声讲解";
+  }
+  function toggleNarrate() {
+    if (!window.speechSynthesis) { alert("当前浏览器不支持语音合成"); return; }
+    var btn = document.getElementById("narrateBtn");
+    if (speaking && !paused) {
+      speechSynthesis.pause(); paused = true;
+      btn.textContent = "▶ 继续讲解"; return;
+    }
+    if (speaking && paused) {
+      speechSynthesis.resume(); paused = false;
+      btn.textContent = "⏸ 暂停讲解"; return;
+    }
+    speechSynthesis.cancel();
+    var text = current.title + "。" + (current.bodyLong || current.detail);
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = "zh-CN"; u.rate = 0.95; u.pitch = 1.0;
+    var zh = speechSynthesis.getVoices().find(function (v) {
+      return v.lang && v.lang.indexOf("zh") === 0;
+    });
+    if (zh) u.voice = zh;
+    u.onend = u.onerror = function () { speaking = false; paused = false;
+      var b = document.getElementById("narrateBtn");
+      if (b) b.textContent = "▶ 有声讲解"; };
+    speaking = true; paused = false;
+    btn.textContent = "⏸ 暂停讲解";
+    speechSynthesis.speak(u);
+  }
+
   function imgOf(item, cls) {
     var uri = item.image && window.YX_IMAGES && YX_IMAGES[item.image];
     return uri ? '<img class="' + cls + '" src="' + uri + '" alt="' + item.title +
-      '" onerror="this.remove()">' : ""; // data URI 不会加载失败；无图时回退剪影
+      '" onerror="this.remove()">' : "";
   }
   function sourceHtml(item) {
     return item.sourceUrl ? '<a class="source" href="' + item.sourceUrl +
@@ -26,20 +62,88 @@
     var a = item.roleId ? YXData.assetById(item.roleId) : null;
     return a && a.role ? a.role : "dan";
   }
+  function systemOf(c) { return YXData.cultureSystems[c]; }
+  function nodeLabel(item) {
+    var sys = systemOf(item.cat);
+    if (!sys) return "";
+    var n = sys.nodes.find(function (x) { return x.id === item.section; });
+    return sys.label + (n ? " · " + n.label : "");
+  }
+
   function renderTabs() {
     document.getElementById("catTabs").innerHTML = CATS.map(function (c) {
       return '<button class="tab' + (c.id === cat ? " on" : "") +
         '" data-cat="' + c.id + '">' + c.label + "</button>";
     }).join("");
     document.querySelectorAll("#catTabs .tab").forEach(function (b) {
-      b.onclick = function () { cat = b.dataset.cat; render(); };
+      b.onclick = function () {
+        stopNarrate();
+        cat = b.dataset.cat;
+        var first = YXData.culture.filter(function (c) {
+          return cat === "all" || c.cat === cat;
+        }).sort(function (a, b2) { return (a.order || 99) - (b2.order || 99); })[0];
+        if (first) current = first;
+        render();
+      };
     });
   }
+
+  /* 体系总览：时间线/流程带箭头，归组并列；点节点定位到该节点首条 */
+  function renderOverview() {
+    var box = document.getElementById("systemOverview");
+    if (cat === "all") {
+      box.innerHTML = "<h3>知识体系总览</h3>" +
+        '<p class="sys-intro">皮影知识分四个方面：历史源流看时间线，行当角色看生旦净丑，' +
+        "制作工艺看八道工序，经典剧目按题材分类。点上方页签进入每个方面的体系。</p>" +
+        '<div class="sys-nodes">' + CATS.slice(1).map(function (c) {
+          var sys = systemOf(c.id);
+          var n = YXData.culture.filter(function (x) { return x.cat === c.id; }).length;
+          return '<button class="sys-node" data-cat="' + c.id + '"><b>' + c.label +
+            '</b><span>' + sys.intro + '</span><span class="sys-count">' + n + " 条</span></button>";
+        }).join("") + "</div>";
+      box.querySelectorAll(".sys-node").forEach(function (b) {
+        b.onclick = function () {
+          stopNarrate(); cat = b.dataset.cat;
+          current = YXData.culture.filter(function (c) { return c.cat === cat; })
+            .sort(function (a, b2) { return (a.order || 99) - (b2.order || 99); })[0] || current;
+          render();
+        };
+      });
+      return;
+    }
+    var sys = systemOf(cat);
+    var arrow = (sys.kind === "timeline" || sys.kind === "flow")
+      ? '<span class="sys-arrow">→</span>' : "";
+    box.innerHTML = "<h3>" + sys.label + " · 体系总览</h3>" +
+      '<p class="sys-intro">' + sys.intro + "</p>" +
+      '<div class="sys-nodes">' + sys.nodes.map(function (n, i) {
+        var items = YXData.culture.filter(function (c) {
+          return c.cat === cat && c.section === n.id;
+        });
+        return (i ? arrow : "") +
+          '<button class="sys-node' + (current.section === n.id ? " on" : "") +
+          '" data-node="' + n.id + '"><b>' + n.label + "</b><span>" + n.desc +
+          '</span><span class="sys-count">' + items.length + " 条</span></button>";
+      }).join("") + "</div>";
+    box.querySelectorAll(".sys-node").forEach(function (b) {
+      b.onclick = function () {
+        var first = YXData.culture.filter(function (c) {
+          return c.cat === cat && c.section === b.dataset.node;
+        }).sort(function (a, b2) { return (a.order || 99) - (b2.order || 99); })[0];
+        if (first) { stopNarrate(); current = first; render(); }
+      };
+    });
+  }
+
   function renderDetail() {
     document.getElementById("detail").innerHTML =
       '<span class="now-tag">当前条目</span>' +
       '<div class="detail-art">' + (imgOf(current, "detail-img") || Puppets.svg(roleOf(current))) + "</div>" +
-      "<h2>" + current.title + "</h2><p>" + current.detail + "</p>" +
+      '<p class="sys-path">' + nodeLabel(current) + "</p>" +
+      "<h2>" + current.title + "</h2><p>" + (current.bodyLong || current.detail) + "</p>" +
+      '<div class="narrate-row">' +
+      '<button class="btn btn-ghost btn-sm" id="narrateBtn">▶ 有声讲解</button>' +
+      '<span class="narrate-note">合成语音朗读（speechSynthesis），切条目自动停</span></div>' +
       '<div class="tags">' + current.tags.map(function (t) {
         return '<span class="tag">' + t + "</span>";
       }).join("") + "</div>" +
@@ -50,27 +154,32 @@
           '<a class="btn btn-ghost btn-sm" href="library.html?role=' +
             encodeURIComponent(current.roleId || "role-qingyi") + '">去素材库选本幕角色 →</a></div>'
         : "");
+    document.getElementById("narrateBtn").onclick = toggleNarrate;
     var btn = document.getElementById("createBtn");
     if (current.templateId) {
       btn.textContent = "照着这出剧编一幕 →";
       btn.disabled = false;
       btn.onclick = function () {
+        stopNarrate();
         location.href = "editor.html?template=" + encodeURIComponent(current.templateId);
       };
     } else if (current.roleId) {
       btn.textContent = "用" + current.title.split("·")[1].trim() + "这个角色创作 →";
       btn.disabled = false;
       btn.onclick = function () {
+        stopNarrate();
         location.href = "library.html?role=" + encodeURIComponent(current.roleId);
       };
     } else {
       btn.textContent = "去素材库选角色 →";
-      btn.onclick = function () { location.href = "library.html"; };
+      btn.onclick = function () { stopNarrate(); location.href = "library.html"; };
     }
   }
   function renderCards() {
     var list = YXData.culture.filter(function (c) {
       return cat === "all" || c.cat === cat;
+    }).sort(function (a, b) {
+      return a.cat === b.cat ? (a.order || 99) - (b.order || 99) : 0;
     });
     document.getElementById("cardGrid").innerHTML = list.map(function (c) {
       return '<button class="panel cul-card' + (c.id === current.id ? " on" : "") +
@@ -84,14 +193,16 @@
     }).join("") || '<div class="panel empty">该分类暂无条目</div>';
     document.querySelectorAll(".cul-card").forEach(function (b) {
       b.onclick = function () {
+        stopNarrate();
         current = YXData.culture.find(function (c) { return c.id === b.dataset.id; });
         render();
       };
     });
   }
-  function render() { renderTabs(); renderDetail(); renderCards(); }
+  function render() { renderTabs(); renderOverview(); renderDetail(); renderCards(); }
   document.getElementById("favBtn").onclick = function () {
     this.textContent = "已收藏 ✓";
   };
+  window.addEventListener("beforeunload", stopNarrate);
   render();
 })();

@@ -31,3 +31,20 @@
 .source a,.cul-card a.source{color:inherit;text-decoration:underline dotted}
 
 .detail-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+
+/* 体系总览 + 有声讲解（完善点 1） */
+.system-overview{padding:20px 24px;margin-bottom:22px}
+.system-overview h3{font-family:var(--font-title);font-size:19px;font-weight:600;margin-bottom:4px}
+.system-overview .sys-intro{color:var(--ink-2);font-size:14px;margin-bottom:16px}
+.sys-nodes{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch}
+.sys-node{flex:1;min-width:150px;text-align:left;padding:13px 15px;border-radius:var(--radius-s);
+  border:1px solid var(--line);background:rgba(255,255,255,.55);position:relative}
+.sys-node:hover{border-color:rgba(51,56,59,.25)}
+.sys-node.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.sys-node b{display:block;font-size:15px;margin-bottom:4px}
+.sys-node span{color:var(--ink-3);font-size:12.5px;line-height:1.55;display:block}
+.sys-node .sys-count{position:absolute;top:10px;right:12px;color:var(--gold);font-size:12px}
+.sys-arrow{align-self:center;color:var(--ink-3)}
+.detail .sys-path{font-size:12.5px;color:var(--blue);letter-spacing:.06em;margin-bottom:8px}
+.narrate-row{display:flex;align-items:center;gap:12px;margin:4px 0 16px;flex-wrap:wrap}
+.narrate-note{font-size:12px;color:var(--ink-3)}
