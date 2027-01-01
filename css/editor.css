@@ -61,3 +61,22 @@
 .drawer-row .leave:hover{color:var(--accent-deep);border-color:rgba(182,90,74,.5)}
 .mini-clear{border:none;background:none;color:var(--accent-deep);font-size:12.5px;letter-spacing:0;padding:0 4px}
 .empty-note{color:var(--ink-3);font-size:13px;padding:8px 0}
+
+/* 片段横条：画面上方横向滚动，只显示序号+标题 */
+.seg-strip-wrap{margin:0 0 18px}
+.seg-strip{display:flex;gap:10px;overflow-x:auto;padding:6px 2px 12px;scrollbar-width:thin}
+.seg-chip{flex:none;display:flex;align-items:center;gap:2px;padding:6px 8px 6px 6px;
+  background:var(--panel);border:1px solid var(--line);border-radius:999px;backdrop-filter:blur(8px)}
+.seg-chip.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),var(--shadow)}
+.seg-chip-main{display:flex;align-items:center;gap:8px;border:none;background:none;
+  padding:4px 6px;font-size:14px;color:var(--ink-2);white-space:nowrap;cursor:pointer}
+.seg-chip.on .seg-chip-main{color:var(--ink);font-weight:600}
+.seg-chip-no{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;
+  background:rgba(51,56,59,.08);font-size:12px;color:var(--ink-3)}
+.seg-chip.on .seg-chip-no{background:var(--accent);color:#fff}
+.seg-chip-ops{display:flex;gap:2px}
+.seg-chip-ops button{border:none;background:none;width:22px;height:22px;border-radius:50%;
+  color:var(--ink-3);font-size:13px;cursor:pointer;line-height:1}
+.seg-chip-ops button:hover{background:rgba(182,90,74,.12);color:var(--accent-deep)}
+.seg-strip .add-seg{flex:none;min-height:0;padding:8px 18px;border-radius:999px;
+  font-size:14px;white-space:nowrap;cursor:pointer}

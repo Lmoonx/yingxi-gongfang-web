@@ -178,31 +178,27 @@
     };
   }
 
-  /* ---- 下：片段时间线 ---- */
+  /* ---- 上：片段横条（只显示序号+标题，横向滚动切换） ---- */
   function renderTimeline() {
     var html = work.segments.map(function (s, i) {
-      return '<article class="panel seg-card' + (i === cur ? " on" : "") +
-        '" data-i="' + i + '">' +
-        '<span class="seg-no">片段 ' + (i + 1) + (i === cur ? " · 编辑中" : "") + "</span>" +
-        '<span class="seg-dur">' + s.duration + " 秒</span>" +
-        "<h4>" + Puppets.escapeHtml(s.title) + "</h4>" +
-        "<p>" + Puppets.escapeHtml(s.dialogue || "（暂无对白）") + "</p>" +
-        '<div class="seg-ops">' +
-        '<button data-op="up" data-i="' + i + '">← 前移</button>' +
-        '<button data-op="down" data-i="' + i + '">后移 →</button>' +
-        '<button data-op="del" data-i="' + i + '">删除</button></div></article>';
+      return '<div class="seg-chip' + (i === cur ? " on" : "") + '" data-i="' + i +
+        '" title="' + Puppets.escapeHtml(s.title) + '">' +
+        '<button class="seg-chip-main" data-i="' + i + '">' +
+        '<span class="seg-chip-no">' + (i + 1) + "</span>" +
+        '<span class="seg-chip-title">' + Puppets.escapeHtml(s.title) + "</span></button>" +
+        '<span class="seg-chip-ops">' +
+        '<button data-op="up" data-i="' + i + '" title="前移" aria-label="前移">←</button>' +
+        '<button data-op="down" data-i="' + i + '" title="后移" aria-label="后移">→</button>' +
+        '<button data-op="del" data-i="' + i + '" title="删除片段" aria-label="删除片段">×</button>' +
+        "</span></div>";
     }).join("");
-    html += '<button class="add-seg" id="addSeg"><span><span class="plus">＋</span>' +
-      "添加片段<br><small>卡片可排序增删</small></span></button>";
-    document.getElementById("timeline").innerHTML = html;
-
-    document.querySelectorAll(".seg-card").forEach(function (card) {
-      card.onclick = function (e) {
-        if (e.target.dataset.op) return;
-        cur = +card.dataset.i; render();
-      };
+    html += '<button class="add-seg" id="addSeg" title="添加片段">＋ 添加片段</button>';
+    var strip = document.getElementById("timeline");
+    strip.innerHTML = html;
+    strip.querySelectorAll(".seg-chip-main").forEach(function (b) {
+      b.onclick = function () { cur = +b.dataset.i; render(); };
     });
-    document.querySelectorAll("[data-op]").forEach(function (b) {
+    strip.querySelectorAll("[data-op]").forEach(function (b) {
       b.onclick = function () {
         var i = +b.dataset.i, op = b.dataset.op;
         if (op === "up" && i > 0) {
@@ -225,6 +221,8 @@
       cur = work.segments.length - 1;
       save(); render();
     };
+    var on = strip.querySelector(".seg-chip.on");
+    if (on) on.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
   }
 
   function render() { renderDrawer(); renderStage(); renderProps(); renderTimeline(); }

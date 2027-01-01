@@ -22,7 +22,7 @@
     <input id="workTitle" class="title-input" value="《未命名剧本》" aria-label="剧名">
     <span class="tag warm">草稿</span>
     <div class="entry-switch">
-      <button id="modeTemplate" class="on">模板填空</button>
+      <button id="modeTemplate" class="on">完整模板</button>
       <button id="modeCard">卡片拖拽</button>
     </div>
     <span class="editor-note">双入口 · 同一编辑器 · 随时切换不丢内容</span>
@@ -31,6 +31,10 @@
       <button class="btn btn-ghost btn-sm" id="loadTemplate">载入模板</button>
     </span>
   </div>
+
+  <section class="seg-strip-wrap">
+    <div class="seg-strip" id="timeline" aria-label="片段切换横条"></div>
+  </section>
 
   <section class="editor-grid">
     <aside class="panel drawer">
@@ -51,7 +55,6 @@
     </aside>
   </section>
 
-  <section class="timeline" id="timeline"></section>
 </main>
 <div class="page-actions">
   <span class="save-state" id="pageSave"></span>
