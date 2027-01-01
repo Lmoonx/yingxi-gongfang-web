@@ -189,3 +189,10 @@ h1.page-title{font-family:var(--font-title);font-weight:600;font-size:30px;
 .act-curtain{animation:act-curtain 2.6s ease-in-out infinite;transform-origin:50% 92%}
 .act-curtain .part-arm-front{animation:j-pose-arm 2.6s ease-in-out infinite}
 .act-curtain .part-arm-back{animation:j-pose-arm-b 2.6s ease-in-out infinite}
+
+/* 真实抠图人物 + AI 细致场景（2027-01-01 完善） */
+.stage .actor img.cutout{height:100%;display:block;filter:drop-shadow(0 6px 10px rgba(51,56,59,.35))}
+.stage .actor.flip img.cutout{transform:scaleX(-1)}
+.stage .scene-bg .scene-img{width:100%;height:100%;object-fit:cover;display:block}
+.stage .scene-plain{width:100%;height:100%;background:linear-gradient(180deg,#eef4f1,#e3ece8)}
+.cutout{max-height:100%}

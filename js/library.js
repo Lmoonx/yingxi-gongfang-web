@@ -25,16 +25,16 @@
     if (asset.type === "role") return Puppets.svgForAsset(asset);
     if (asset.type === "scene") return Puppets.sceneSvg(asset.id);
     if (asset.type === "action") {
-      var demoRole = asset.id === "act-fight" ? "jing" : "dan";
+      var demo = YXData.assetById(asset.id === "act-fight" ? "role-hualian" : "role-qingyi");
       return '<div class="action-demo ' + asset.anim + '" data-anim="' + asset.anim +
-        '">' + Puppets.svg(demoRole) + "</div>";
+        '">' + Puppets.svgForAsset(demo) + "</div>";
     }
     return '<span class="glyph">♪</span>';
   }
   function extraBtn(a) {
     if (a.type === "role")
       return '<button class="btn btn-ghost btn-sm extra-btn pose-btn" data-id="' +
-        a.id + '">关节摆姿势（拖动预览）</button>';
+        a.id + '">动作预览</button>';
     if (a.type === "action")
       return '<button class="btn btn-ghost btn-sm extra-btn replay-btn" data-id="' +
         a.id + '">▶ 预览动作</button>' +
@@ -47,7 +47,7 @@
         '<p class="source">' + (a.loop ? "可循环" : "单次") + " · WebAudio 合成，离线可播</p>";
     }
     if (a.type === "scene")
-      return '<p class="source">上色剪影场景 · AI/程序生成，人物站位区留空</p>';
+      return '<p class="source">AI 生成细致上色剪影场景 · 人物站位区留空</p>';
     return "";
   }
   function recommendedIds() {
@@ -189,53 +189,33 @@
         "与已选场景风格不适配，加入舞台后效果可能突兀，建议更换场景或角色。";
     } else { warn.hidden = true; }
   }
-  /* ---- 角色关节拖动预览（完善点 2） ---- */
-  var poseAngles = {};
+  /* ---- 角色动作预览：真实抠图 + 整图动作（关节拖动已移除，
+     真实影人以整图动作为主，见完善方向说明） ---- */
+  var poseAsset = null;
   function openPose(asset) {
     if (!asset) return;
-    poseAngles = {};
-    document.getElementById("poseTitle").textContent = asset.name + " · 关节摆姿势";
+    poseAsset = asset;
+    document.getElementById("poseTitle").textContent = asset.name + " · 动作预览";
     var stage = document.getElementById("poseStage");
-    stage.innerHTML = Puppets.svgForAsset(asset, { interactive: true });
-    document.getElementById("poseMask").hidden = false;
-    var svgEl = stage.querySelector("svg");
-    svgEl.querySelectorAll(".joint-handle").forEach(function (h) {
-      h.addEventListener("pointerdown", function (e) {
-        e.preventDefault();
-        var joint = h.dataset.joint;
-        var pivot = h.dataset.pivot.split(",").map(Number);
-        var part = svgEl.querySelector(".part-" + joint);
-        var rect = svgEl.getBoundingClientRect();
-        var scale = 330 / rect.height;
-        var cx = rect.left + pivot[0] / 240 * rect.width;
-        var cy = rect.top + pivot[1] * scale;
-        var startAng = Math.atan2(e.clientY - cy, e.clientX - cx);
-        var base = poseAngles[joint] || 0;
-        function move(ev) {
-          var ang = Math.atan2(ev.clientY - cy, ev.clientX - cx);
-          var deg = base + (ang - startAng) * 180 / Math.PI;
-          deg = Math.max(-130, Math.min(130, deg));
-          poseAngles[joint] = deg;
-          part.setAttribute("transform",
-            "rotate(" + deg.toFixed(1) + " " + pivot[0] + " " + pivot[1] + ")");
-          h.setAttribute("transform",
-            "rotate(" + deg.toFixed(1) + " " + pivot[0] + " " + pivot[1] + ")");
-        }
-        function up() {
-          window.removeEventListener("pointermove", move);
-          window.removeEventListener("pointerup", up);
-        }
-        window.addEventListener("pointermove", move);
-        window.addEventListener("pointerup", up);
-      });
+    stage.innerHTML = '<div class="pose-actor" id="poseActor">' +
+      Puppets.svgForAsset(asset) + "</div>";
+    var ops = document.getElementById("poseActions");
+    ops.innerHTML = YXData.assets.filter(function (a) { return a.type === "action"; })
+      .map(function (a) {
+        return '<button class="chip" data-anim="' + a.anim + '">' + a.name + "</button>";
+      }).join("");
+    ops.querySelectorAll("[data-anim]").forEach(function (b) {
+      b.onclick = function () {
+        var el = document.getElementById("poseActor");
+        el.className = "pose-actor";
+        void el.offsetWidth;
+        el.classList.add(b.dataset.anim);
+      };
     });
+    document.getElementById("poseMask").hidden = false;
   }
   document.getElementById("poseReset").onclick = function () {
-    var title = document.getElementById("poseTitle").textContent;
-    var asset = YXData.assets.find(function (a) {
-      return title.indexOf(a.name) === 0;
-    });
-    if (asset) openPose(asset);
+    if (poseAsset) openPose(poseAsset);
   };
   document.getElementById("poseClose").onclick = function () {
     document.getElementById("poseMask").hidden = true;

@@ -136,6 +136,13 @@
     return puppetSvg(VARIANTS[ROLE_DEFAULT[role] || "role-qingyi"], false);
   }
   function svgForAsset(asset, opts) {
+    /* 真实皮影抠图优先（透明 PNG，素材库/编排/预览同一形象）；
+       无抠图时回退关节矢量。opts.interactive 时仍给矢量关节版 */
+    var cut = asset && global.YX_IMAGES && YX_IMAGES["cut-" + asset.id];
+    if (cut && !(opts && opts.interactive)) {
+      return '<img class="cutout" src="' + cut + '" alt="' +
+        escapeHtml(asset.name || "") + '">';
+    }
     var v = (asset && VARIANTS[asset.id]) ||
       VARIANTS[ROLE_DEFAULT[asset && asset.role] || "role-qingyi"];
     return puppetSvg(v, !!(opts && opts.interactive));
@@ -212,6 +219,9 @@
     }
   };
   function sceneSvg(sceneId) {
+    if (!sceneId) return '<div class="scene-plain"></div>'; /* 素幕 */
+    var ai = global.YX_IMAGES && YX_IMAGES[sceneId + "-ai"];
+    if (ai) return '<img class="scene-img" src="' + ai + '" alt="">';
     return (SCENES[sceneId] || SCENES["scene-duanqiao"])();
   }
 

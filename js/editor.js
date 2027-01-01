@@ -50,8 +50,10 @@
     Store.setSaveState("已自动保存 " + Store.nowTime() + " · 刷新不丢");
   }
   function seg() { return work.segments[cur]; }
-  function options(type, value) {
-    return YXData.assets.filter(function (a) { return a.type === type; })
+  function options(type, value, clearLabel) {
+    var head = clearLabel ? '<option value=""' + (!value ? " selected" : "") +
+      ">" + clearLabel + "</option>" : "";
+    return head + YXData.assets.filter(function (a) { return a.type === type; })
       .map(function (a) {
         return '<option value="' + a.id + '"' +
           (a.id === value ? " selected" : "") + ">" + a.name + "</option>";
@@ -79,10 +81,19 @@
         '<span class="meta">' + a.name + "<span>" +
         { role: "角色", action: "动作", scene: "场景", sound: "音效" }[a.type] +
         "</span></span>" +
-        (inSeg ? '<span class="in">已在片段中</span>'
+        (inSeg ? '<button class="leave" data-id="' + a.id + '" title="移出当前片段">移出</button>'
                : '<button class="join" data-id="' + a.id + '">加入</button>') +
         "</div>";
     }).join("");
+    document.querySelectorAll(".leave").forEach(function (b) {
+      b.onclick = function () {
+        var a = YXData.assetById(b.dataset.id);
+        if (a.type === "role") seg().actors = seg().actors.filter(function (x) { return x.roleId !== a.id; });
+        else if (a.type === "scene") seg().sceneId = "";
+        else if (a.type === "sound") seg().soundId = "";
+        save(); render();
+      };
+    });
     document.querySelectorAll(".join").forEach(function (b) {
       b.onclick = function () {
         var a = YXData.assetById(b.dataset.id);
@@ -112,21 +123,22 @@
     var actorRows = s.actors.map(function (a, i) {
       return '<div class="actor-row">' +
         '<select data-actor="' + i + '" data-field="roleId">' + options("role", a.roleId) + "</select>" +
-        '<select data-actor="' + i + '" data-field="actionId">' + options("action", a.actionId) + "</select>" +
+        '<select data-actor="' + i + '" data-field="actionId">' + options("action", a.actionId, "无动作") + "</select>" +
+        '<button class="actor-del" data-del="' + i + '" title="移除该角色">移除</button>' +
         "</div>";
     }).join("");
     document.getElementById("propsForm").innerHTML =
       "<label>片段标题</label>" +
       '<input id="pTitle" value="' + Puppets.escapeHtml(s.title) + '">' +
-      "<label>出场角色与动作</label>" + actorRows +
+      "<label>出场角色与动作</label>" + (actorRows || '<p class="empty-note">本片段暂无角色，可从左侧素材抽屉加入</p>') +
       '<button class="btn btn-ghost btn-sm" id="addActor">＋ 加一位角色</button>' +
-      "<label>对白</label>" +
+      '<label>对白 <button class="mini-clear" id="clearDialogue">清空</button></label>' +
       '<textarea id="pDialogue" placeholder="写一句对白或旁白…">' +
         Puppets.escapeHtml(s.dialogue) + "</textarea>" +
       "<label>背景场景</label>" +
-      '<select id="pScene">' + options("scene", s.sceneId) + "</select>" +
+      '<select id="pScene">' + options("scene", s.sceneId, "无背景（素幕）") + "</select>" +
       "<label>音效 / 配乐</label>" +
-      '<select id="pSound">' + options("sound", s.soundId) + "</select>" +
+      '<select id="pSound">' + options("sound", s.soundId, "无音效") + "</select>" +
       "<label>片段时长（秒）</label>" +
       '<input id="pDuration" type="number" min="2" max="30" value="' + s.duration + '">';
 
@@ -140,7 +152,7 @@
       s.sceneId = this.value; save(); render();
     };
     document.getElementById("pSound").onchange = function () {
-      s.soundId = this.value; save();
+      s.soundId = this.value; save(); renderDrawer();
     };
     document.getElementById("pDuration").addEventListener("input", function () {
       s.duration = Math.max(2, +this.value || 2); save();
@@ -152,6 +164,12 @@
         save(); render();
       };
     });
+    document.querySelectorAll("[data-del]").forEach(function (b) {
+      b.onclick = function () { s.actors.splice(+b.dataset.del, 1); save(); render(); };
+    });
+    document.getElementById("clearDialogue").onclick = function () {
+      s.dialogue = ""; save(); render();
+    };
     document.getElementById("addActor").onclick = function () {
       var pos = s.actors.length === 0 ? "left"
         : (s.actors.length === 1 ? "right" : "center");

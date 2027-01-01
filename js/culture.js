@@ -13,39 +13,62 @@
   var cat = "role";
   var current = YXData.culture.find(function (c) { return c.id === "cul-dan"; });
 
-  /* ---- 有声讲解：speechSynthesis 中文合成语音 ---- */
-  var speaking = false, paused = false;
+  /* ---- 有声讲解：预生成神经音色优先（js/voice.js），
+     无预生成时 speechSynthesis 优选自然音色分句朗读 ---- */
+  var speaking = false, paused = false, narrateAudio = null;
+  function narrateBtn(text) {
+    var b = document.getElementById("narrateBtn");
+    if (b) b.textContent = text;
+  }
   function stopNarrate() {
+    if (narrateAudio) { narrateAudio.pause(); narrateAudio = null; }
     if (window.speechSynthesis) speechSynthesis.cancel();
     speaking = false; paused = false;
-    var b = document.getElementById("narrateBtn");
-    if (b) b.textContent = "▶ 有声讲解";
+    narrateBtn("▶ 有声讲解");
   }
-  function toggleNarrate() {
-    if (!window.speechSynthesis) { alert("当前浏览器不支持语音合成"); return; }
-    var btn = document.getElementById("narrateBtn");
-    if (speaking && !paused) {
-      speechSynthesis.pause(); paused = true;
-      btn.textContent = "▶ 继续讲解"; return;
-    }
-    if (speaking && paused) {
-      speechSynthesis.resume(); paused = false;
-      btn.textContent = "⏸ 暂停讲解"; return;
-    }
-    speechSynthesis.cancel();
-    var text = current.title + "。" + (current.bodyLong || current.detail);
-    var u = new SpeechSynthesisUtterance(text);
-    u.lang = "zh-CN"; u.rate = 0.95; u.pitch = 1.0;
-    var zh = speechSynthesis.getVoices().find(function (v) {
+  function naturalVoice() {
+    var vs = speechSynthesis.getVoices().filter(function (v) {
       return v.lang && v.lang.indexOf("zh") === 0;
     });
-    if (zh) u.voice = zh;
-    u.onend = u.onerror = function () { speaking = false; paused = false;
-      var b = document.getElementById("narrateBtn");
-      if (b) b.textContent = "▶ 有声讲解"; };
-    speaking = true; paused = false;
-    btn.textContent = "⏸ 暂停讲解";
-    speechSynthesis.speak(u);
+    var pref = ["Natural", "Xiaoxiao", "Yunxi", "Xiaoyi", "Google", "Microsoft"];
+    for (var i = 0; i < pref.length; i++) {
+      var hit = vs.find(function (v) { return v.name.indexOf(pref[i]) >= 0; });
+      if (hit) return hit;
+    }
+    return vs[0] || null;
+  }
+  function toggleNarrate() {
+    if (speaking && !paused) {
+      if (narrateAudio) narrateAudio.pause();
+      else if (window.speechSynthesis) speechSynthesis.pause();
+      paused = true; narrateBtn("▶ 继续讲解"); return;
+    }
+    if (speaking && paused) {
+      if (narrateAudio) narrateAudio.play();
+      else if (window.speechSynthesis) speechSynthesis.resume();
+      paused = false; narrateBtn("⏸ 暂停讲解"); return;
+    }
+    var pre = window.YX_VOICE && YX_VOICE.culture[current.id];
+    speaking = true; paused = false; narrateBtn("⏸ 暂停讲解");
+    if (pre) {
+      narrateAudio = new Audio(pre.src);
+      narrateAudio.onended = narrateAudio.onerror = stopNarrate;
+      narrateAudio.play();
+      return;
+    }
+    if (!window.speechSynthesis) { alert("当前浏览器不支持语音合成"); stopNarrate(); return; }
+    speechSynthesis.cancel();
+    var text = current.title + "。" + (current.bodyLong || current.detail);
+    var zh = naturalVoice();
+    text.split(/(?<=[。！？；])/).filter(Boolean).forEach(function (sent) {
+      var u = new SpeechSynthesisUtterance(sent);
+      u.lang = "zh-CN"; u.rate = 0.95; u.pitch = 1.0;
+      if (zh) u.voice = zh;
+      u.onend = function () {
+        if (!speechSynthesis.speaking && !speechSynthesis.pending) stopNarrate();
+      };
+      speechSynthesis.speak(u);
+    });
   }
 
   function imgOf(item, cls) {
@@ -143,7 +166,7 @@
       "<h2>" + current.title + "</h2><p>" + (current.bodyLong || current.detail) + "</p>" +
       '<div class="narrate-row">' +
       '<button class="btn btn-ghost btn-sm" id="narrateBtn">▶ 有声讲解</button>' +
-      '<span class="narrate-note">合成语音朗读（speechSynthesis），切条目自动停</span></div>' +
+      '<span class="narrate-note">神经音色预生成讲解（合成语音），切条目自动停</span></div>' +
       '<div class="tags">' + current.tags.map(function (t) {
         return '<span class="tag">' + t + "</span>";
       }).join("") + "</div>" +
