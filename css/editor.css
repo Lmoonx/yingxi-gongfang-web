@@ -80,3 +80,17 @@
 .seg-chip-ops button:hover{background:rgba(182,90,74,.12);color:var(--accent-deep)}
 .seg-strip .add-seg{flex:none;min-height:0;padding:8px 18px;border-radius:999px;
   font-size:14px;white-space:nowrap;cursor:pointer}
+
+
+/* 角色音色：出场角色逐行选择 + 试听 */
+.voice-settings{margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}
+.voice-note{color:var(--ink-3);font-size:12.5px;line-height:1.6;margin:8px 0 12px}
+.voice-row{display:grid;grid-template-columns:1fr;gap:7px;padding:11px 0;border-bottom:1px solid var(--line)}
+.voice-row:last-child{border-bottom:none}
+.voice-role{font-size:14px;font-weight:600;color:var(--ink)}
+.voice-role span{display:block;font-size:12px;font-weight:400;color:var(--ink-3);margin-top:2px}
+.voice-controls{display:grid;grid-template-columns:1fr auto;gap:8px}
+.voice-controls select{min-width:0}
+.voice-audition{border:1px solid rgba(182,90,74,.5);color:var(--accent-deep);
+  background:rgba(182,90,74,.07);border-radius:var(--radius-s);padding:0 14px;font-size:13px;cursor:pointer}
+.voice-audition:hover{background:rgba(182,90,74,.13)}

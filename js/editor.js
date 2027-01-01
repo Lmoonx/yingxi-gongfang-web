@@ -10,6 +10,7 @@
   function blankWork() {
     return { id: Store.newId("work"), title: "《未命名剧本》", cover: "",
       intro: "", status: "draft", updatedAt: "",
+      roleVoices: { narrator: "voice-yunyang", "role-qingyi": "voice-xiaoxiao" },
       segments: [blankSegment("片段一")] };
   }
   function blankSegment(title) {
@@ -23,6 +24,7 @@
       title: tpl.workTitle ||
         ("《" + tpl.name.replace(/^模板 · /, "").replace(/（.*$/, "") + "》"),
       cover: "", intro: tpl.desc, status: "draft", updatedAt: "",
+      roleVoices: JSON.parse(JSON.stringify(tpl.roleVoices || {})),
       segments: JSON.parse(JSON.stringify(tpl.segments)) };
   }
 
@@ -36,6 +38,7 @@
     var tpl = YXData.templates.find(function (t) { return t.id === params.get("template"); });
     work = tpl ? fromTemplate(tpl) : (Store.getDraft() || blankWork());
   } else work = Store.getDraft() || fromTemplate(YXData.templates[0]);
+  YXData.normalizeRoleVoices(work); // 旧草稿无 roleVoices 时补默认值
   var cur = 0; // 从第 1 片段开始编
   if (cur < 0) cur = 0;
 
@@ -46,6 +49,7 @@
   });
 
   function save() {
+    YXData.normalizeRoleVoices(work); // 角色增删后同步音色设置
     Store.saveDraft(work);
     Store.setSaveState("已自动保存 " + Store.nowTime() + " · 刷新不丢");
   }
@@ -146,7 +150,7 @@
       s.title = this.value; save(); renderTimeline(); renderStage();
     });
     document.getElementById("pDialogue").addEventListener("input", function () {
-      s.dialogue = this.value; save(); renderStage();
+      s.dialogue = this.value; save(); renderStage(); renderVoiceSettings();
     });
     document.getElementById("pScene").onchange = function () {
       s.sceneId = this.value; save(); render();
@@ -176,6 +180,83 @@
       s.actors.push({ roleId: "role-xiaosheng", actionId: "act-enter", position: pos });
       save(); render();
     };
+  }
+
+
+  /* ---- 右下：角色音色（全剧按角色固定，旁白亦可设置） ---- */
+  function voiceRoleLabel(key) {
+    if (key === "narrator") return { title: "旁白", sub: "全剧旁白" };
+    var asset = YXData.assetById(key);
+    var alias = YXData.speakerNames[key];
+    return { title: asset ? asset.name : key,
+             sub: alias ? "台词中称「" + alias + "」" : "出场角色" };
+  }
+  function systemVoiceFor(profile) {
+    if (!window.speechSynthesis) return null;
+    var vs = speechSynthesis.getVoices().filter(function (v) {
+      return v.lang && v.lang.toLowerCase().indexOf("zh") === 0;
+    });
+    var i, hit;
+    for (i = 0; i < profile.browserNames.length; i++) {
+      hit = vs.find(function (v) {
+        return v.name.toLowerCase().indexOf(profile.browserNames[i].toLowerCase()) >= 0;
+      });
+      if (hit) return hit;
+    }
+    var female = ["Xiaoxiao", "Xiaoyi", "Xiaochen", "晓晓", "晓伊", "晓辰"];
+    var male = ["Yunxi", "Yunjian", "Yunyang", "云希", "云健", "云扬"];
+    var pref = profile.browserNames.some(function (n) { return female.indexOf(n) >= 0; })
+      ? female.concat(["Natural", "Google", "Microsoft"])
+      : male.concat(["Natural", "Microsoft", "Google"]);
+    for (i = 0; i < pref.length; i++) {
+      hit = vs.find(function (v) {
+        return v.name.toLowerCase().indexOf(pref[i].toLowerCase()) >= 0;
+      });
+      if (hit) return hit;
+    }
+    return vs[0] || null;
+  }
+  function auditionVoice(key) {
+    if (!window.speechSynthesis) { alert("当前浏览器不支持语音合成试听"); return; }
+    var profile = YXData.voiceProfileById(work.roleVoices[key]) ||
+      YXData.voiceProfileById(YXData.defaultVoiceForRole(key));
+    speechSynthesis.cancel();
+    var label = voiceRoleLabel(key);
+    var u = new SpeechSynthesisUtterance(
+      "你好，我是" + (key === "narrator" ? "旁白" : (YXData.speakerNames[key] || label.title)) +
+      "，这是" + profile.name + "。");
+    u.lang = "zh-CN"; u.pitch = profile.pitch; u.rate = profile.rate;
+    var voice = systemVoiceFor(profile);
+    if (voice) u.voice = voice;
+    speechSynthesis.speak(u);
+  }
+  function renderVoiceSettings() {
+    YXData.normalizeRoleVoices(work);
+    var keys = YXData.collectVoiceRoleKeys(work);
+    document.getElementById("voiceSettings").innerHTML = keys.map(function (key) {
+      var label = voiceRoleLabel(key);
+      var opts = YXData.voiceProfiles.map(function (profile) {
+        return '<option value="' + profile.id + '"' +
+          (work.roleVoices[key] === profile.id ? " selected" : "") + ">" +
+          profile.name + "</option>";
+      }).join("");
+      return '<div class="voice-row"><div class="voice-role">' +
+        Puppets.escapeHtml(label.title) + "<span>" +
+        Puppets.escapeHtml(label.sub) + "</span></div>" +
+        '<div class="voice-controls"><select data-voice-role="' + key +
+        '" aria-label="' + Puppets.escapeHtml(label.title) + '音色">' + opts +
+        '</select><button class="voice-audition" data-audition="' + key +
+        '">试听</button></div></div>';
+    }).join("");
+    document.querySelectorAll("[data-voice-role]").forEach(function (sel) {
+      sel.onchange = function () {
+        work.roleVoices[sel.dataset.voiceRole] = sel.value;
+        save();
+      };
+    });
+    document.querySelectorAll("[data-audition]").forEach(function (b) {
+      b.onclick = function () { auditionVoice(b.dataset.audition); };
+    });
   }
 
   /* ---- 上：片段横条（只显示序号+标题，横向滚动切换） ---- */
@@ -225,7 +306,9 @@
     if (on) on.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
   }
 
-  function render() { renderDrawer(); renderStage(); renderProps(); renderTimeline(); }
+  function render() {
+    renderDrawer(); renderStage(); renderProps(); renderVoiceSettings(); renderTimeline();
+  }
 
   /* ---- 双入口切换与模板载入 ---- */
   var modeT = document.getElementById("modeTemplate");

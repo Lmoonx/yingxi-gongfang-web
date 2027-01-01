@@ -1,5 +1,5 @@
 /* ============================================================
-   data.js —— 全组共享契约文件（接口约定 v1.2）
+   data.js —— 全组共享契约文件（接口约定 v1.4）
    共享示例数据：素材 assets / 文化条目 culture / 剧本模板
    templates / 示例作品 sampleWork。介绍、素材库、编排、预览
    共用同一份，禁止各页各写一份。
@@ -278,6 +278,98 @@
     if (m) { c.section = m.section; c.order = m.order; c.bodyLong = m.bodyLong; }
   });
 
+
+  /* 角色音色档案 voiceProfiles：编排页按角色选择，存入 work.roleVoices。
+     edgeVoice/edgeRate/edgePitch 为预生成配音（edge-tts）参数；
+     browserNames/pitch/rate 为浏览器 speechSynthesis 回退参数。
+     同一角色全剧只解析出一个档案，禁止跨片段混用不同音色。 */
+  var voiceProfiles = [
+    { id: "voice-xiaoxiao", name: "温婉女声 · 晓晓",
+      edgeVoice: "zh-CN-XiaoxiaoNeural", edgeRate: "-8%", edgePitch: "+0Hz",
+      browserNames: ["Xiaoxiao", "晓晓"], pitch: 1.15, rate: 0.92 },
+    { id: "voice-xiaoyi", name: "活泼女声 · 晓伊",
+      edgeVoice: "zh-CN-XiaoyiNeural", edgeRate: "+8%", edgePitch: "+12Hz",
+      browserNames: ["Xiaoyi", "晓伊"], pitch: 1.3, rate: 1.08 },
+    { id: "voice-yunxi", name: "温润男声 · 云希",
+      edgeVoice: "zh-CN-YunxiNeural", edgeRate: "-3%", edgePitch: "+5Hz",
+      browserNames: ["Yunxi", "云希"], pitch: 0.9, rate: 0.97 },
+    { id: "voice-yunjian", name: "粗犷男声 · 云健",
+      edgeVoice: "zh-CN-YunjianNeural", edgeRate: "-2%", edgePitch: "-18Hz",
+      browserNames: ["Yunjian", "云健"], pitch: 0.72, rate: 0.98 },
+    { id: "voice-yunyang", name: "沉稳男声 · 云扬",
+      edgeVoice: "zh-CN-YunyangNeural", edgeRate: "+0%", edgePitch: "+0Hz",
+      browserNames: ["Yunyang", "云扬"], pitch: 0.88, rate: 0.95 },
+    { id: "voice-xiaochen", name: "清亮女声 · 晓辰",
+      edgeVoice: "zh-CN-XiaochenNeural", edgeRate: "+0%", edgePitch: "+0Hz",
+      browserNames: ["Xiaochen", "晓辰"], pitch: 1.22, rate: 1.0 }
+  ];
+  /* roleVoices 的键：旁白固定 narrator，角色用素材 roleId。 */
+  var defaultRoleVoices = {
+    narrator: "voice-yunyang",
+    "role-qingyi": "voice-xiaoxiao",
+    "role-huadan": "voice-xiaoyi",
+    "role-xiaosheng": "voice-yunxi",
+    "role-hualian": "voice-yunjian",
+    "role-chuanfu": "voice-yunjian"
+  };
+  var speakerAliases = {
+    "旁白": "narrator", "白娘子": "role-qingyi", "青衣": "role-qingyi",
+    "小青": "role-huadan", "花旦": "role-huadan",
+    "许仙": "role-xiaosheng", "小生": "role-xiaosheng",
+    "花脸": "role-hualian", "船夫": "role-chuanfu", "丑角": "role-chuanfu"
+  };
+  var speakerNames = {
+    narrator: "旁白", "role-qingyi": "白娘子", "role-huadan": "小青",
+    "role-xiaosheng": "许仙", "role-hualian": "花脸", "role-chuanfu": "船夫"
+  };
+  function voiceProfileById(id) {
+    return voiceProfiles.find(function (v) { return v.id === id; }) || null;
+  }
+  function defaultVoiceForRole(roleKey) {
+    if (defaultRoleVoices[roleKey]) return defaultRoleVoices[roleKey];
+    var asset = assets.find(function (a) { return a.id === roleKey; });
+    if (asset && asset.role === "dan") return "voice-xiaoxiao";
+    if (asset && asset.role === "sheng") return "voice-yunxi";
+    if (asset && (asset.role === "jing" || asset.role === "chou"))
+      return "voice-yunjian";
+    return "voice-yunyang";
+  }
+  function speakerKeyForName(name) {
+    return speakerAliases[String(name || "").replace("（幕后）", "")] || null;
+  }
+  function collectVoiceRoleKeys(work) {
+    var keys = ["narrator"], seen = { narrator: true };
+    function add(key) {
+      if (key && !seen[key]) { seen[key] = true; keys.push(key); }
+    }
+    var names = Object.keys(speakerAliases)
+      .sort(function (a, b) { return b.length - a.length; });
+    var re = new RegExp("(" + names.join("|") + ")(?:（幕后）)?[:：]", "g");
+    ((work && work.segments) || []).forEach(function (seg) {
+      (seg.actors || []).forEach(function (a) { add(a.roleId); });
+      var text = seg.dialogue || "", m;
+      re.lastIndex = 0;
+      while ((m = re.exec(text))) add(speakerAliases[m[1]]);
+    });
+    return keys;
+  }
+  /* 补齐缺失/非法音色、删除已不出场角色的设置；旧作品无字段时用默认值。 */
+  function normalizeRoleVoices(work) {
+    if (!work) return {};
+    if (!work.roleVoices || typeof work.roleVoices !== "object" ||
+        Array.isArray(work.roleVoices)) work.roleVoices = {};
+    var keys = collectVoiceRoleKeys(work), keep = {};
+    keys.forEach(function (key) {
+      keep[key] = true;
+      if (!voiceProfileById(work.roleVoices[key]))
+        work.roleVoices[key] = defaultVoiceForRole(key);
+    });
+    Object.keys(work.roleVoices).forEach(function (key) {
+      if (!keep[key]) delete work.roleVoices[key];
+    });
+    return work.roleVoices;
+  }
+
   /* 一幕完整剧《白蛇传·断桥》：9 片段、合计 180 秒。
      角色对应：青衣=白娘子 / 小生=许仙 / 花旦=小青 / 丑角船夫=船夫。
      示例作品与模板均为完整对白（模板打开即完整一幕，可直接改）。
@@ -337,9 +429,14 @@
     { id: "tpl-baishe", name: "模板 · 白蛇传·断桥（完整一幕 · 9 片段）",
       workTitle: "《白蛇传·断桥》",
       desc: "定场—相遇—借伞定情—断桥重逢—互诉—携手同归，约 3 分钟，台词完整可直接改。",
+      roleVoices: { narrator: "voice-yunyang", "role-qingyi": "voice-xiaoxiao",
+        "role-huadan": "voice-xiaoyi", "role-xiaosheng": "voice-yunxi",
+        "role-chuanfu": "voice-yunjian" },
       segments: baisheTemplateSegments },
     { id: "tpl-denghui", name: "模板 · 灯会夜游（4 片段）",
       desc: "入场—观灯—相遇—亮相，适合热闹场面。",
+      roleVoices: { narrator: "voice-yunyang", "role-huadan": "voice-xiaoyi",
+        "role-chuanfu": "voice-yunjian", "role-hualian": "voice-yunjian" },
       segments: [
         { id: "seg-d1", title: "灯会入场", sceneId: "scene-jieshi", soundId: "snd-gong", duration: 5,
           actors: [{ roleId: "role-huadan", actionId: "act-enter", position: "left" }],
@@ -366,6 +463,9 @@
     intro: "西湖借伞定情，断桥雨幕重逢。完整一幕 9 个片段，约 3 分钟，可照着模板自己编。",
     status: "done",
     updatedAt: "2027-01-01T12:00:00.000Z",
+    roleVoices: { narrator: "voice-yunyang", "role-qingyi": "voice-xiaoxiao",
+      "role-huadan": "voice-xiaoyi", "role-xiaosheng": "voice-yunxi",
+      "role-chuanfu": "voice-yunjian" },
     segments: JSON.parse(JSON.stringify(baisheSegments))
   };
 
@@ -379,6 +479,15 @@
     cultureSystems: cultureSystems,
     templates: templates,
     sampleWork: sampleWork,
+    voiceProfiles: voiceProfiles,
+    defaultRoleVoices: defaultRoleVoices,
+    speakerAliases: speakerAliases,
+    speakerNames: speakerNames,
+    voiceProfileById: voiceProfileById,
+    defaultVoiceForRole: defaultVoiceForRole,
+    speakerKeyForName: speakerKeyForName,
+    collectVoiceRoleKeys: collectVoiceRoleKeys,
+    normalizeRoleVoices: normalizeRoleVoices,
     assetById: assetById
   };
 })(window);
