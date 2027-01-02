@@ -196,3 +196,64 @@ h1.page-title{font-family:var(--font-title);font-weight:600;font-size:30px;
 .stage .scene-bg .scene-img{width:100%;height:100%;object-fit:cover;display:block}
 .stage .scene-plain{width:100%;height:100%;background:linear-gradient(180deg,#eef4f1,#e3ece8)}
 .cutout{max-height:100%}
+
+/* 关节图层人物（2027-01-02）：拆层抠图叠加，动作=关节旋转 */
+.joint-figure{position:relative;height:100%;margin:0 auto}
+.joint-figure .jpart{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.stage .actor .joint-figure{height:100%;filter:drop-shadow(0 6px 10px rgba(51,56,59,.35))}
+.stage .actor.flip .joint-figure{transform:scaleX(-1)}
+.asset-art .joint-figure{height:100%}
+.action-demo .joint-figure{height:142px}
+.pose-stage .joint-figure{height:368px}
+.sel-row .thumb .joint-figure,.drawer-row .thumb .joint-figure{height:48px}
+@keyframes ja-swing{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(20deg)}}
+@keyframes ja-swing-b{0%,100%{transform:rotate(16deg)}50%{transform:rotate(-16deg)}}
+@keyframes ja-bow-torso{0%,100%{transform:rotate(0)}50%{transform:rotate(9deg)}}
+@keyframes ja-bow-arm{0%,100%{transform:rotate(0)}50%{transform:rotate(-26deg)}}
+@keyframes ja-bow-arm-b{0%,100%{transform:rotate(0)}50%{transform:rotate(26deg)}}
+@keyframes ja-head-down{0%,100%{transform:rotate(4deg)}50%{transform:rotate(13deg)}}
+@keyframes ja-cover{0%,100%{transform:rotate(-30deg)}50%{transform:rotate(-42deg)}}
+@keyframes ja-pose-l{0%{transform:rotate(10deg)}60%,100%{transform:rotate(-34deg)}}
+@keyframes ja-pose-r{0%{transform:rotate(-10deg)}60%,100%{transform:rotate(34deg)}}
+@keyframes ja-leg-a{0%,100%{transform:rotate(13deg)}50%{transform:rotate(-13deg)}}
+@keyframes ja-leg-b{0%,100%{transform:rotate(-13deg)}50%{transform:rotate(13deg)}}
+@keyframes ja-chop-a{0%,100%{transform:rotate(-38deg)}50%{transform:rotate(24deg)}}
+@keyframes ja-chop-b{0%,100%{transform:rotate(24deg)}50%{transform:rotate(-38deg)}}
+@keyframes ja-twist{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@keyframes ja-sit-torso{0%{transform:rotate(0)}100%{transform:rotate(10deg)}}
+/* 摆手：右臂绕肩摆动+头微倾 */
+.act-wave .jpart-armR{animation:ja-swing 1.1s ease-in-out infinite}
+.act-wave .jpart-head{animation:ja-head-down 1.1s ease-in-out infinite}
+/* 拱手弯腰：躯干前倾+双臂合拢+低头 */
+.act-bow .jpart-torso{animation:ja-bow-torso 2.2s ease-in-out infinite}
+.act-bow .jpart-armR{animation:ja-bow-arm 2.2s ease-in-out infinite}
+.act-bow .jpart-armL{animation:ja-bow-arm-b 2.2s ease-in-out infinite}
+.act-bow .jpart-head{animation:ja-head-down 2.2s ease-in-out infinite}
+/* 掩面：臂抬至脸前+低头轻摇 */
+.act-sway .jpart-armR{animation:ja-cover 3.2s ease-in-out infinite}
+.act-sway .jpart-head{animation:ja-head-down 3.2s ease-in-out infinite}
+/* 亮相：双臂展开定格 */
+.act-pose .jpart-armL{animation:ja-pose-l .9s ease both}
+.act-pose .jpart-armR{animation:ja-pose-r .9s ease both}
+/* 行走/入场：双腿交替+双臂反向摆 */
+.act-walk .jpart-legL,.act-enter .jpart-legL{animation:ja-leg-a .62s ease-in-out infinite}
+.act-walk .jpart-legR,.act-enter .jpart-legR{animation:ja-leg-b .62s ease-in-out infinite}
+.act-walk .jpart-armL{animation:ja-swing-b .62s ease-in-out infinite}
+.act-walk .jpart-armR{animation:ja-swing .62s ease-in-out infinite}
+/* 跌坐：躯干前倾下沉+双腿弯开 */
+.act-sit .jpart-torso{animation:ja-sit-torso 1s ease both}
+.act-sit .jpart-legL{transform:rotate(30deg)}
+.act-sit .jpart-legR{transform:rotate(-24deg)}
+.act-sit .jpart-armL{transform:rotate(-18deg)}
+.act-sit .jpart-armR{transform:rotate(18deg)}
+/* 打斗：双臂交替劈打+躯干扭转 */
+.act-fight .jpart-armR{animation:ja-chop-a .45s ease-in-out infinite}
+.act-fight .jpart-armL{animation:ja-chop-b .45s ease-in-out infinite}
+.act-fight .jpart-torso{animation:ja-twist .45s ease-in-out infinite}
+.act-fight .jpart-legL{animation:ja-leg-a .45s ease-in-out infinite}
+.act-fight .jpart-legR{animation:ja-leg-b .45s ease-in-out infinite}
+/* 谢幕：弯腰+双臂展开收回 */
+.act-curtain .jpart-torso{animation:ja-bow-torso 2.6s ease-in-out infinite}
+.act-curtain .jpart-armL{animation:ja-pose-l 2.6s ease-in-out infinite}
+.act-curtain .jpart-armR{animation:ja-pose-r 2.6s ease-in-out infinite}
+.act-curtain .jpart-head{animation:ja-head-down 2.6s ease-in-out infinite}

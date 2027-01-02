@@ -132,12 +132,38 @@
       handles + "</svg>";
   }
 
+
+  /* 关节图层（2027-01-02）：《断桥》四角色整图抠图拆层
+     head/torso/armL/armR/legL/legR，pivot 为转轴相对坐标，
+     图层键 joint-<roleId>-<part> 在 images.js；无拆层角色回退整图。 */
+  var JOINTS = {"role-qingyi": {"w": 495, "h": 800, "parts": {"armL": {"z": 3, "px": 0.365, "py": 0.315}, "torso": {"z": 4, "px": 0.47, "py": 0.42}, "armR": {"z": 5, "px": 0.575, "py": 0.285}, "head": {"z": 6, "px": 0.465, "py": 0.215}}}, "role-xiaosheng": {"w": 538, "h": 800, "parts": {"legL": {"z": 1, "px": 0.36, "py": 0.635}, "legR": {"z": 2, "px": 0.47, "py": 0.635}, "armL": {"z": 3, "px": 0.53, "py": 0.3}, "torso": {"z": 4, "px": 0.43, "py": 0.5}, "armR": {"z": 5, "px": 0.445, "py": 0.295}, "head": {"z": 6, "px": 0.455, "py": 0.245}}}, "role-huadan": {"w": 401, "h": 800, "parts": {"legL": {"z": 1, "px": 0.335, "py": 0.625}, "legR": {"z": 2, "px": 0.57, "py": 0.625}, "armL": {"z": 3, "px": 0.39, "py": 0.3}, "torso": {"z": 4, "px": 0.55, "py": 0.45}, "armR": {"z": 5, "px": 0.4, "py": 0.375}, "head": {"z": 6, "px": 0.575, "py": 0.225}}}, "role-chuanfu": {"w": 597, "h": 800, "parts": {"legL": {"z": 1, "px": 0.32, "py": 0.645}, "legR": {"z": 2, "px": 0.48, "py": 0.645}, "armL": {"z": 3, "px": 0.29, "py": 0.365}, "torso": {"z": 4, "px": 0.4, "py": 0.48}, "armR": {"z": 5, "px": 0.5, "py": 0.315}, "head": {"z": 6, "px": 0.41, "py": 0.255}}}};
+  function jointFigure(asset) {
+    var cfg = asset && JOINTS[asset.id];
+    if (!cfg || !global.YX_IMAGES) return null;
+    var parts = Object.keys(cfg.parts).sort(function (a, b) {
+      return cfg.parts[a].z - cfg.parts[b].z;
+    });
+    var html = '<div class="joint-figure" style="aspect-ratio:' + cfg.w + "/" + cfg.h + '">';
+    for (var i = 0; i < parts.length; i++) {
+      var part = parts[i], uri = YX_IMAGES["joint-" + asset.id + "-" + part];
+      if (!uri) return null;
+      var pc = cfg.parts[part];
+      html += '<img class="jpart jpart-' + part + '" src="' + uri + '" alt="" style="z-index:' +
+        pc.z + ";transform-origin:" + (pc.px * 100) + "% " + (pc.py * 100) + '%">';
+    }
+    return html + "</div>";
+  }
+
   function svg(role) {
     return puppetSvg(VARIANTS[ROLE_DEFAULT[role] || "role-qingyi"], false);
   }
   function svgForAsset(asset, opts) {
     /* 真实皮影抠图优先（透明 PNG，素材库/编排/预览同一形象）；
        无抠图时回退关节矢量。opts.interactive 时仍给矢量关节版 */
+    if (!(opts && opts.interactive)) {
+      var jf = jointFigure(asset);
+      if (jf) return jf;
+    }
     var cut = asset && global.YX_IMAGES && YX_IMAGES["cut-" + asset.id];
     if (cut && !(opts && opts.interactive)) {
       return '<img class="cutout" src="' + cut + '" alt="' +
@@ -252,5 +278,5 @@
   }
 
   global.Puppets = { svg: svg, svgForAsset: svgForAsset, sceneSvg: sceneSvg,
-                     renderStage: renderStage, escapeHtml: escapeHtml };
+                     renderStage: renderStage, escapeHtml: escapeHtml, JOINTS: JOINTS };
 })(window);

@@ -1,5 +1,5 @@
 /* ============================================================
-   data.js —— 全组共享契约文件（接口约定 v1.4）
+   data.js —— 全组共享契约文件（接口约定 v1.5）
    共享示例数据：素材 assets / 文化条目 culture / 剧本模板
    templates / 示例作品 sampleWork。介绍、素材库、编排、预览
    共用同一份，禁止各页各写一份。
@@ -17,12 +17,12 @@
   var assets = [
     /* ---- 角色 ---- */
     { id: "role-qingyi", type: "role", role: "dan", name: "旦角 · 青衣",
-      tags: ["旦", "传统", "湖边"], compatibleWith: ["scene-duanqiao", "scene-huating"],
+      tags: ["旦", "传统", "湖边"], compatibleWith: ["scene-duanqiao", "scene-huating", "scene-caoqiao"],
       image: "role-qingyi", source: "来源：万图壁纸 (imgs.wantubizhi.com)（真实影人抠图）",
       sourceUrl: "https://imgs.wantubizhi.com/img/A1A61BAA66193547F3A6DD7D8EE527E9B35E6AAAFD63AF42EC9030693BEF8E5BE274D47981B6D6842E8C5F5757832B168902A3D2CCBBAB42FB41E0CFE7E6383B3C5991C38A26B0303D485F858D9CBDF8D8E77A82B0EB24E0CC90A2C0C095F4D2",
       desc: "端庄正旦，发髻珠花、水袖长裙，掩面与回眸最见功力。本幕饰白娘子。" },
     { id: "role-huadan", type: "role", role: "dan", name: "旦角 · 花旦",
-      tags: ["旦", "清新", "庭院"], compatibleWith: ["scene-huating", "scene-jieshi", "scene-duanqiao"],
+      tags: ["旦", "清新", "庭院"], compatibleWith: ["scene-huating", "scene-jieshi", "scene-duanqiao", "scene-caoqiao"],
       image: "role-huadan", source: "来源：Objetos Chinos (objetoschinos.es)（真实影人抠图）",
       sourceUrl: "https://www.objetoschinos.es/teatro-de-sombras-chino-sombras-chinas-piying-mujer-verde-abanico-dl-17252-1.jpg",
       desc: "活泼俏丽，衣纹繁复，动作灵动，多用于欢快场面。本幕饰小青。" },
@@ -41,6 +41,26 @@
       image: "role-chuanfu", source: "来源：素材素材 (sucaisucai.com)（真实影人抠图）",
       sourceUrl: "https://img5.sucaisucai.com/07/82/07682495_1.jpg",
       desc: "诙谐滑稽的角色，小帽短打，动作夸张跳脱，常负责打趣与转场。本幕饰船夫。" },
+    { id: "role-sunwukong", type: "role", role: "jing", name: "净角 · 孙悟空",
+      tags: ["西游记", "神话", "武打", "猴王"], compatibleWith: ["scene-huaguoshan", "scene-huoyanshan"],
+      image: "role-sunwukong", source: "来源：真实皮影照片抠图（正式商用前复核授权）",
+      sourceUrl: "https://www.desertcart.sc/products/564894996-",
+      desc: "《西游记》齐天大圣，侧身持金箍棒，虎皮裙、红裤黑靴，机敏好动。" },
+    { id: "role-tangseng", type: "role", role: "sheng", name: "生角 · 唐僧",
+      tags: ["西游记", "取经", "僧人"], compatibleWith: ["scene-huoyanshan", "scene-huaguoshan"],
+      image: "role-tangseng", source: "来源：真实皮影照片抠图（正式商用前复核授权）",
+      sourceUrl: "https://www.tlhfwl.com/item/BXxJo6kh6t8vJkWDpQCzrVFrte-qVQBpncnggvonOWu7M.html",
+      desc: "《西游记》唐三藏，红袈裟、毗卢帽，手持九环锡杖，温厚慈悲。" },
+    { id: "role-guanyu", type: "role", role: "jing", name: "净角 · 关羽",
+      tags: ["三国", "武将", "忠义"], compatibleWith: ["scene-huoyanshan"],
+      image: "role-guanyu", source: "来源：真实皮影照片抠图（正式商用前复核授权）",
+      sourceUrl: "https://www.objetschinois.com/theatre-d-ombres-chinois-marionnettes-piying-guan-gong-prod-fr-15507",
+      desc: "《三国演义》关云长，红脸长髯、绿袍金甲，手提青龙偃月刀，忠义威严。传统皮影镂空上色。" },
+    { id: "role-zhugeliang", type: "role", role: "sheng", name: "生角 · 诸葛亮",
+      tags: ["三国", "军师", "文戏"], compatibleWith: ["scene-caoqiao", "scene-huoyanshan"],
+      image: "role-zhugeliang", source: "来源：真实皮影照片抠图（正式商用前复核授权）",
+      sourceUrl: "https://telegra.ph/Shadow-puppetry-handmade-diy-prop-characters-traditional-Chinese-style-handicrafts--Buy-Now-With-Free-Shipping-Just-For-33-05-15",
+      desc: "《三国演义》诸葛孔明，纶巾羽扇、青绿长袍，儒雅多智。传统皮影镂空上色。" },
     /* ---- 动作 ---- */
     { id: "act-enter", type: "action", name: "缓步入场", anim: "act-enter",
       tags: ["入场"], compatibleWith: [], source: "来源：小组自制预设动作",
@@ -89,6 +109,18 @@
       tags: ["街市", "清新"], compatibleWith: ["role-huadan", "role-hualian"],
       generated: "ai-image", source: "来源：AI 生成细致上色剪影",
       desc: "古街市店铺、灯笼串、石板长街，适合热闹群戏。" },
+    { id: "scene-huaguoshan", type: "scene", name: "场景 · 花果山水帘洞",
+      tags: ["西游记", "山水", "洞府"], compatibleWith: ["role-sunwukong", "role-tangseng", "snd-water", "snd-bird"],
+      generated: "ai-image", source: "来源：AI 生成细致上色剪影",
+      desc: "瀑布水帘、拱形石洞、古松与桃树、石桥，下部中央留空站位。" },
+    { id: "scene-huoyanshan", type: "scene", name: "场景 · 火焰山",
+      tags: ["西游记", "火焰", "荒漠"], compatibleWith: ["role-sunwukong", "role-tangseng", "role-guanyu", "role-zhugeliang", "snd-wind", "snd-gong"],
+      generated: "ai-image", source: "来源：AI 生成细致上色剪影",
+      desc: "两侧朱红火焰山脊、烈日、枯树与风滚草，下部中央留空站位。" },
+    { id: "scene-caoqiao", type: "scene", name: "场景 · 梁祝草桥",
+      tags: ["梁祝", "江南", "送别"], compatibleWith: ["role-qingyi", "role-xiaosheng", "role-huadan", "role-zhugeliang", "snd-strings", "snd-bird"],
+      generated: "ai-image", source: "来源：AI 生成细致上色剪影",
+      desc: "左侧草桥、垂柳、右侧草亭、荷塘与双蝶，下部中央留空站位。" },
     /* ---- 音效 ---- */
     { id: "snd-rain", type: "sound", name: "湖畔雨声", synth: "snd-rain",
       tags: ["环境", "湖边"], compatibleWith: ["scene-duanqiao"],
@@ -212,6 +244,52 @@
       detail: "皮影剧本俗称影卷，有连演数十晚的连台本戏，也有单出小戏。《杨家将》《五锋会》《二度梅》是唐山皮影的代表剧目，题材多取历史故事与民间传说，歌颂忠勇、惩恶扬善，是乡间庙会与农闲演出的重头戏。",
       tags: ["经典剧目"], source: "来源：汉程艺术 · 戏曲百科",
       sourceUrl: "https://www.okhttp.com/baike/yishu/xiju_tangshanpiying.shtml" }
+,
+    { id: "cul-film", cat: "history", title: "皮影与早期电影", image: "img-perf-indoor",
+      summary: "光、影、幕的叙事方式，被电影史家称为电影的先驱。",
+      detail: "皮影戏靠灯光把影人投到半透明幕布上，观众在暗处看活动的影子讲故事，这与后来电影的放映方式十分相近。法国电影史家乔治·萨杜尔在《电影通史》中把中国皮影戏称作“电影的先驱”，也有人称它是有声电影的来源之一。",
+      tags: ["历史", "电影"], source: "来源：中国非物质文化遗产网",
+      sourceUrl: "https://www.ihchina.cn/art/detail/id/9739.html" },
+    { id: "cul-overseas", cat: "history", title: "皮影的传播与海外影响", image: "img-five-figures",
+      summary: "元代起沿陆路与海路外传，海外博物馆多有收藏。",
+      detail: "中国皮影外传主要在元代和清代：陆路随军西行传至波斯、阿拉伯、土耳其等地，海路自泉州、漳州沿海上丝绸之路传到东南亚。清代西方来客搜集影偶带回本国陈列演出，如今大英博物馆、大都会博物馆都藏有中国皮影。",
+      tags: ["历史", "传播"], source: "来源：广东省人民政府门户网站（广东省博物馆展览）",
+      sourceUrl: "https://www.gd.gov.cn/zjgd/lyxx/lydt/content/post_4456687.html" },
+    { id: "cul-laosheng", cat: "role", title: "生角细分 · 老生与武生", image: "img-five-figures", roleId: "role-xiaosheng",
+      summary: "老生看长髯，武生看盔甲靠旗与兵器。",
+      detail: "生角内部再分：老生多是长辈或老将，下巴挂一把长髯，帽色稳重，动作沉稳；武生是会武艺的青壮年，戴将军盔、插翎子、背靠旗，手持枪剑，翻身亮相最见精神。认生角不用看脸，看胡子、头帽和手里拿什么就够了。",
+      tags: ["行当", "生"], source: "来源：西安皮影故事",
+      sourceUrl: "https://xianpiying.com/blog/piying-sheng-dan-jing-chou-zenme-ren" },
+    { id: "cul-facepaint", cat: "role", title: "头茬脸谱与色彩", image: "img-puppet-pair",
+      summary: "红忠、黑直、白奸，绿勇、黄多神怪。",
+      detail: "影人的头面叫头茬，多是侧面五分脸，色彩分红、绿、黄、白、黑五种，颜色即性格：关羽红脸表忠义，包拯黑脸表铁面无私，白脸多是奸臣凶人，绿脸勇猛善战，黄脸常见于神怪。影人头茬向来不用蓝色，需要蓝脸时以绿色代替。",
+      tags: ["行当", "净", "脸谱"], source: "来源：超星MOOC《民艺地图之皮影》",
+      sourceUrl: "https://mooc1.chaoxing.com/mooc-ans/ztnodedetailcontroller/visitnodedetail?courseId=204601113&knowledgeId=162349438&_from_=&rtag=&nohead=1" },
+    { id: "cul-hide", cat: "craft", title: "皮料选择与制皮", image: "img-carving",
+      summary: "牛皮最常用，刮薄泡亮至半透明才好刻。",
+      detail: "各地用皮就地取材，牛皮、驴皮、羊皮、猪皮都有，牛皮应用最广；陇东爱用年轻黑毛公牛皮，厚薄适中、坚韧透亮。制皮分净皮与灰皮：净皮清水浸泡后反复刮制，灰皮借药剂软刮，目标都是把皮刮得厚薄均匀、净亮透明。",
+      tags: ["制作工艺", "选皮", "制皮"], source: "来源：陕西省非物质文化遗产网",
+      sourceUrl: "https://www.sxfycc.com/home/Index/library_detail.html?id=706" },
+    { id: "cul-rods", cat: "craft", title: "操纵杆法 · 箭杆功夫", image: "img-perf-two",
+      summary: "颈与双手三根杆，高手可加到五根控脚。",
+      detail: "影人一般由三根操纵杆（箭杆）控制：颈部一根定身形，双手各一根管动作。唐山传承人操纵孙悟空时能用五根杆，右手三根管双手与颈、左手两根管双脚，翻跟头、奔跑、屈膝搭凉棚全靠手指捻转与手腕微动配合。",
+      tags: ["制作工艺", "操纵"], source: "来源：新浪财经（唐山皮影传承人报道）",
+      sourceUrl: "https://finance.sina.com.cn/jjxw/2026-12-27/doc-inkfpstm5353020.shtml" },
+    { id: "cul-sanguo", cat: "opera", title: "经典剧目《三国演义》与关羽", image: "cut-role-guanyu", roleId: "role-guanyu",
+      summary: "古城会、草船借箭等三国场景是皮影常演题材。",
+      detail: "《三国演义》是皮影的经典题材，成都皮影有《三国演义·草船借箭》组合场景，展览中也常以《古城会》呈现戏剧冲突。关羽红脸、卧蚕眉、丹凤眼，配长髯与青龙偃月刀，隔着幕布一眼可认，是忠义形象的代表。",
+      tags: ["经典剧目", "三国"], source: "来源：成都博物馆",
+      sourceUrl: "https://www.cdmuseum.com/xinwen/202410/3778.html" },
+    { id: "cul-wusong", cat: "opera", title: "经典剧目《武松打虎》", image: "img-puppet-pair",
+      summary: "景阳冈人虎对决，一人操纵、锣鼓助势。",
+      detail: "《武松打虎》取材《水浒传》，讲武松路过景阳冈，徒手打死伤人的吊睛白额大虎，为民除害。云梦皮影的演法由一人表演，唱打锣腔，人虎对决时演员手舞足蹈、蹬脚加入击乐，把紧张的搏斗演得活灵活现。",
+      tags: ["经典剧目", "水浒"], source: "来源：都市快报（中国美术学院民艺博物馆演出）",
+      sourceUrl: "https://www.dskb.cn/articles/2025-05-10/UOAcJHDNPdd" },
+    { id: "cul-liangzhu", cat: "opera", title: "经典剧目《梁山伯与祝英台》", image: "scene-caoqiao-ai", roleId: "role-qingyi",
+      summary: "同窗相送、化蝶收束，是皮影常演的爱情故事。",
+      detail: "梁祝讲祝英台女扮男装求学，与梁山伯同窗相恋，却被迫嫁给马文才，山伯病逝后英台在坟前殉情，二人化蝶。它是多地皮影的经典剧目，孝义皮影曾在美国圣荷西演出此剧，用歌剧音乐伴奏、华尔兹收尾，跨文化也讲得通。",
+      tags: ["经典剧目", "爱情"], source: "来源：腾讯新闻（中国日报看山西）",
+      sourceUrl: "https://news.qq.com/rain/a/20260418A04W2P00" }
   ];
 
 
@@ -279,6 +357,358 @@
   });
 
 
+
+  /* 小标题结构 sections（v1.5）：详情按小标题分段，卡片只显摘要；
+     无 sections 时详情回退 bodyLong。讲解朗读 sections 全文。 */
+  var cultureSections = {
+  "cul-history": [
+    {
+      "heading": "影戏是什么",
+      "text": "艺人躲在幕后，用杆子操纵镂刻彩绘的皮影人，灯光把影子投到幕布上。再配上唱腔和锣鼓，观众看的是一出只见影子、不见真人的戏。"
+    },
+    {
+      "heading": "从传说到记载",
+      "text": "民间有汉武帝思念李夫人的传说，但那只是故事。真正有文字记载的影戏出现在宋代，北宋汴梁的市井勾栏里已经有影戏演出，还颇受欢迎。"
+    },
+    {
+      "heading": "为什么造型夸张",
+      "text": "明清以后皮影传遍各地，庙会、农闲、婚丧嫁娶都是舞台。它是给普通人看的戏，所以题材通俗、唱腔亲切，影人造型也夸张醒目，隔远就能看清。"
+    }
+  ],
+  "cul-unesco": [
+    {
+      "heading": "先有国家级名录",
+      "text": "2006年起，多地皮影戏陆续列入国家级非物质文化遗产代表性项目名录。全国已有37个相关项目、49位国家级代表性传承人，保护先从国内铺开。"
+    },
+    {
+      "heading": "2011年入选人类非遗",
+      "text": "2011年，中国皮影戏整体入选联合国教科文组织人类非遗代表作名录。它集雕刻、绘画、音乐、文学与表演于一身，承载着民间故事与价值观念。"
+    },
+    {
+      "heading": "保护不只是存档",
+      "text": "非遗保护的意义不只是把影人存起来，更是让传承人继续演出、让年轻人愿意学。本站把皮影做成可亲手编排的软件，也是想降低第一次接触的门槛。"
+    }
+  ],
+  "cul-shaanxi": [
+    {
+      "heading": "牛皮影的特点",
+      "text": "陕西影人多用牛皮，皮质厚韧，能刻得细密，色彩也鲜艳，擅长表现宏大场面。华县影人的脸谱和服饰纹样讲究刀刀见功夫，一件影人要经二十四道工序。"
+    },
+    {
+      "heading": "唱腔从哪里来",
+      "text": "陕西皮影与秦腔、碗碗腔渊源很深，板胡伴奏，唱腔激昂。华县皮影戏、华阴老腔都已列入国家级非遗名录，是当地有代表性的影戏样式。"
+    },
+    {
+      "heading": "看点在哪",
+      "text": "把影人举到灯前看：镂空的地方透光，实的地方留影，虚实相生。这种通透的质感是牛皮影独有的，也是陕西皮影最值得细看、细品的地方。"
+    }
+  ],
+  "cul-tangshan": [
+    {
+      "heading": "驴皮影长什么样",
+      "text": "唐山皮影又叫滦州影、乐亭影，影人多用驴皮镂刻着色。它初创于明末、盛行于清末民初，影人高额、通天鼻梁、小口，人物比例修长，雕镂精细。"
+    },
+    {
+      "heading": "唱腔有什么讲究",
+      "text": "唐山皮影唱腔分男女声腔，女腔清脆婉转，男腔苍劲，伴奏以四胡为主。它的剧目多达五百余出，《白蛇传》《杨家将》《五锋会》都是代表作。"
+    },
+    {
+      "heading": "动作细在哪里",
+      "text": "它的影人关节缀结讲究，操纵时能做出翻袖、舞刀、骑马等细腻动作。影响遍及华北与东北，本站示例《断桥》的抒情想象也源于这一流派。"
+    }
+  ],
+  "cul-chengdu": [
+    {
+      "heading": "这座博物馆特别在哪",
+      "text": "成都博物馆五楼的中国皮影博物馆，是全国唯一经批复冠名“中国”的皮影专题博物馆。馆藏皮影二十余万件、木偶近万件，年代从明代中期一直到近现代。"
+    },
+    {
+      "heading": "展厅里能对比什么",
+      "text": "河北驴皮影、陕西牛皮影、成都大皮影同场陈列，正好对照。成都皮影个头大、色彩浓烈，与北方影人的精细形成鲜明差别，一眼就能分出来。"
+    },
+    {
+      "heading": "对初学者有什么用",
+      "text": "博物馆说明皮影不只是舞台艺术，也是可收藏、可研究的造型艺术。先看清各派影人的材质与造型差异，再回来看演出，能更快读懂幕布上的影子。"
+    }
+  ],
+  "cul-dan": [
+    {
+      "heading": "青衣、花旦、老旦",
+      "text": "旦角是女性角色。青衣是端庄的正旦，发髻珠花、水袖长裙；花旦头饰繁复、动作灵动，多是丫鬟与少女；老旦则白发佝偻、步履缓慢，年纪一眼可辨。"
+    },
+    {
+      "heading": "先看头饰与水袖",
+      "text": "认旦角先看头饰和水袖：珠花越多、衣纹越繁，人物越活泼；素净长裙的多半是贤淑主角。本站《断桥》中青衣饰白娘子、花旦饰小青，正好对照。"
+    },
+    {
+      "heading": "看点在袖与步",
+      "text": "旦角表演重点看水袖与步法，袖子甩出的弧线、莲步的碎步，都是操纵杆下练出来的功夫。素材库已有青衣与花旦角色，关节可拖动，可带进自己的剧本。"
+    }
+  ],
+  "cul-sheng": [
+    {
+      "heading": "文生、武生、老生",
+      "text": "生角是正面的男性角色，面孔干净不画花脸。文生戴书生帽、持折扇，武生戴盔插翎、背靠旗，老生蓄长髯、步履沉稳，看头帽和手持之物就能分辨。"
+    },
+    {
+      "heading": "眉眼一刀定神采",
+      "text": "皮影生角讲究眉清目秀，镂刻时眉眼一刀定神采，刻偏了人物就没精神。素材库的小生是文生造型，巾帽折扇，在《断桥》中饰许仙，常用拱手行礼。"
+    },
+    {
+      "heading": "站位也能讲故事",
+      "text": "编故事时把小生放在舞台右侧、与旦角相对而立，借伞、道谢、重逢认错的人物关系一眼就能读清。这正是本站示例采用的站位安排，简单但有效。"
+    }
+  ],
+  "cul-jing": [
+    {
+      "heading": "隔幕可辨的花脸",
+      "text": "净角俗称花脸，面部以大块色彩与纹样勾勒，灯光一打隔幕可辨。再配髯口、靠旗与宽厚身形，出场气势先声夺人，不用开口就知道分量不轻。"
+    },
+    {
+      "heading": "颜色先报性格",
+      "text": "传统上红脸多表忠厚义气，黑脸多表直爽勇猛，白脸常画心机深沉之人。观众先看颜色，心里就有了底，再看他如何行事，悬念落在过程上。"
+    },
+    {
+      "heading": "镂刻功夫的集中展示",
+      "text": "净角脸谱的对称纹样全靠手上准头，敷彩时色块互不串染。他的动作大开大合，亮相定格与打斗最见气势，素材库的花脸适合历史演义与武打场面。"
+    }
+  ],
+  "cul-chou": [
+    {
+      "heading": "鼻梁一点白",
+      "text": "丑角又叫小花脸，标志是鼻梁附近点一小块白。与素脸的生旦、大花脸的净放在一起，一眼就能分开，这是老艺人留给观众的快速识别记号。"
+    },
+    {
+      "heading": "他是节奏的调节者",
+      "text": "丑角多是书童、店家、船夫一类机灵热心的人物，动作夸张跳脱。靠俏皮话与小动作把戏带热，观众的笑声多半由他引出，他是剧中节奏的调节者。"
+    },
+    {
+      "heading": "配角的用法",
+      "text": "本站《断桥》中的船夫正是丑角，同舟打趣一段全靠他活跃气氛。编故事时把丑角放在两位主角之间做转场与打趣，注意力会被他自然带回主线。"
+    }
+  ],
+  "cul-craft": [
+    {
+      "heading": "影人怎样组装",
+      "text": "影人都是侧影，分头、身、四肢等部分，关节以线连缀。演出时把头插上身段，颈部与两手共装三根操纵杆，艺人凭手腕功夫让影人行走、翻袖、舞刀。"
+    },
+    {
+      "heading": "影窗与灯光",
+      "text": "影窗俗称亮子，以白纸作幕。灯光位置决定影子的大小与清晰度：灯近影大而虚，灯远影小而实，老艺人靠挪灯就能做出人物走近走远的效果。"
+    },
+    {
+      "heading": "同一影人不同性格",
+      "text": "操纵是皮影的表演环节，同一件影人在不同艺人手里能演出完全不同的性格。本站的关节拖动与预设动作，模拟的正是三根操纵杆的配合方式。"
+    }
+  ],
+  "cul-carving": [
+    {
+      "heading": "八道工序的顺序",
+      "text": "一件影人要经选皮、制皮、画稿、过稿、镂刻、敷彩、发汗熨平、缀结合成八道工序。选皮讲究无疤无洞，制皮把牛皮浸泡刮薄至半透明，顺序不可打乱。"
+    },
+    {
+      "heading": "镂刻怎样下刀",
+      "text": "画稿先在纸上定形，过稿把纹样拓到皮上，镂刻时以十余把刀具推皮走刀。阳刻留线、阴刻留面，纹样虚实相生，手工雕刻三千余刀才成一件。"
+    },
+    {
+      "heading": "为什么说镂刻是灵魂",
+      "text": "灯光下镂空处透亮、实处成影，衣纹与脸谱的精细全在这一刀一刀里。华县皮影更讲究二十四道工序，看懂镂刻，就抓住了皮影区别于剪纸的关键。"
+    }
+  ],
+  "cul-color": [
+    {
+      "heading": "透明色才透光",
+      "text": "雕刻好的影人推平打光后上色，多用透明颜料以牛皮胶调制，平涂与烘染并用。颜色互不串染，透光时才鲜亮，不透明的颜料会把影子堵成黑块。"
+    },
+    {
+      "heading": "色不压影的规矩",
+      "text": "传统用色以红、绿、黄、黑为主，讲究色不压影：颜色是给影子添彩的，不能盖住镂刻的线条。敷彩后还要发汗熨平，防止皮面卷曲变形。"
+    },
+    {
+      "heading": "缀结决定好不好演",
+      "text": "最后把头、身、四肢以线缀结，颈与双腕装操纵签，缀点差半分动作就会发滞。敷彩决定好看，缀结决定好演，老艺人选影人先看这两样。"
+    }
+  ],
+  "cul-baishe": [
+    {
+      "heading": "故事讲什么",
+      "text": "白蛇化作白娘子与许仙相恋，经历借伞定情、端午现形、水漫金山、断桥重逢等波折。它是多地皮影的保留剧目，唐山皮影的代表剧目中就有它。"
+    },
+    {
+      "heading": "为什么选断桥一折",
+      "text": "断桥一折里两人雨幕重逢，相遇、定情、重逢的段落结构清晰，情感转折集中。没有打斗场面，全靠对白与身段传情，最适合改成一幕短剧。"
+    },
+    {
+      "heading": "本站的示例",
+      "text": "本站已编成完整一幕《白蛇传·断桥》，共9个片段、约3分钟，对白为小组原创改写。可以直接观看示例演出，或照着完整模板自己改编一幕。"
+    }
+  ],
+  "cul-xiyou": [
+    {
+      "heading": "西游题材常演什么",
+      "text": "取材《西游记》的《三打白骨精》《火焰山》《盘丝洞》，是唐山皮影可考传统剧目中的常演之作。神怪故事热闹好看，也能讲清善恶，最受小观众欢迎。"
+    },
+    {
+      "heading": "难在哪里",
+      "text": "神怪题材里影人要腾云、打斗、变形，白骨精三次变化、孙悟空金箍棒翻飞，全靠艺人双手十指配合与锣鼓烘托，关节缀结与操纵杆最见功力。演砸了观众立刻看得出，演好了满堂喝彩。"
+    },
+    {
+      "heading": "幕布虽小想象很大",
+      "text": "这类剧目说明皮影的舞台想象力：幕布虽小，腾云驾雾、千军万马都演得出。想练打斗动作，可在素材库动作页签预览打斗卡片，再带进自己的剧本。"
+    }
+  ],
+  "cul-yangjia": [
+    {
+      "heading": "影卷与连台本戏",
+      "text": "皮影剧本俗称影卷，有连演数十晚的连台本戏，也有单出小戏。《杨家将》《五锋会》《二度梅》是唐山皮影代表剧目，多取历史故事与民间传说。"
+    },
+    {
+      "heading": "为什么能连演数十晚",
+      "text": "连台本戏讲究人物谱系与情节钩子，每晚结尾留悬念，观众第二天还来。歌颂忠勇、惩恶扬善的题材，是乡间庙会与农闲演出的重头戏。"
+    },
+    {
+      "heading": "初学者先学一幕",
+      "text": "相比之下，本站《断桥》是单出一幕：定场、相遇、定情、风波、重逢、收束，九个片段走完一个情感弧。先按这个弧线排片段，再填对白，不容易写散。"
+    }
+  ],
+  "cul-film": [
+    {
+      "heading": "像电影的地方",
+      "text": "皮影的成像靠三样东西：光源、影人和幕布。观众坐在暗处，看活动的影子在幕上讲故事，这套“光加影加幕”的方式，与后来电影的放映十分相近。"
+    },
+    {
+      "heading": "电影史家怎么说",
+      "text": "法国电影史家乔治·萨杜尔在《电影通史》中，把中国皮影戏称作“电影的先驱”。也有学者称它是有声电影的来源，因为它早就是有画面又有唱念的活动影画。"
+    },
+    {
+      "heading": "该怎么理解这句话",
+      "text": "说皮影是先驱，不等于说电影由它直接发明。更准确的理解是：在摄影术出现之前，中国人已经用光影叙事演了上千年，电影接续的是同一种想象。"
+    }
+  ],
+  "cul-overseas": [
+    {
+      "heading": "陆路怎样传出去",
+      "text": "中国皮影外传主要在元代和清代。相传元代影戏是蒙古军队的重要娱乐，随军西征沿西北陆路传播，传到了波斯、阿拉伯、土耳其等地。"
+    },
+    {
+      "heading": "海路又传到哪里",
+      "text": "东南方向走的是海路：从泉州、漳州出发，沿海上丝绸之路，皮影传到东南亚、埃及等地。各地在吸收制作与演出形式后，又发展出自己的影戏。"
+    },
+    {
+      "heading": "海外留下了什么",
+      "text": "清代西方探险家和传教士搜集影偶、唱本带回本国，在博物馆陈列甚至公演。如今大英博物馆、美国大都会博物馆都藏有中国皮影，成为文化交流的见证。"
+    }
+  ],
+  "cul-laosheng": [
+    {
+      "heading": "老生看胡子",
+      "text": "老生多是长辈或老将军，下巴挂一把长髯，帽子颜色稳重，动作也沉稳。看到长胡子配稳重头帽，基本就是老生，故事里常是拿主意、讲道理的人。"
+    },
+    {
+      "heading": "武生看盔甲兵器",
+      "text": "武生是会武艺的青壮年，戴将军盔、插两根长翎，穿铠甲、背靠旗，手里是枪剑棍棒。幕布上翻个身、亮个相最帅的就是他，手臂也做得更灵活。"
+    },
+    {
+      "heading": "认生角的诀窍",
+      "text": "生角脸都干净，不用靠脸分辨。看胡子定年纪，看头帽定文武，看手里拿扇子还是兵器定身份，三样合起来，老生、武生、文生就分得清清楚楚。"
+    }
+  ],
+  "cul-facepaint": [
+    {
+      "heading": "头茬是什么",
+      "text": "影人的头面叫头茬，多采用侧面五分脸、通天鼻梁，除眉眼口外大面积镂空。头茬色彩分红、绿、黄、白、黑五种，以勾勒烘染表现不同性格。"
+    },
+    {
+      "heading": "五种颜色各表什么",
+      "text": "关羽红脸、卧蚕眉、丹凤眼，表英武忠义；包拯黑脸表铁面无私；白脸多是奸臣凶人；绿脸勇猛善战，如程咬金；黄脸多见于神怪，如二郎神杨戬。颜色先报性格，观众心里先有了底。"
+    },
+    {
+      "heading": "一个有趣的规矩",
+      "text": "影人头茬向来不用蓝色，需要蓝脸的人物一律以绿色代替。这类规矩是艺人代代相传的经验，看懂颜色，人物还没开口，性格已经报了大半。"
+    }
+  ],
+  "cul-hide": [
+    {
+      "heading": "各地用什么皮",
+      "text": "皮料就地取材，牛皮、羊皮、驴皮、猪皮都有，其中牛皮应用最广。陇东皮影爱用年轻、毛色黑的公牛皮，厚薄适中、质坚柔韧，青中透亮，最适合雕刻。"
+    },
+    {
+      "heading": "净皮怎样炮制",
+      "text": "净皮先把选好的牛皮放在凉水里浸泡两三天，再用刀反复刮制：刮毛、刮肉渣、逐渐刮薄，每刮一次浸泡一次。刮好后撑在木架上阴干，净亮透明即可用。"
+    },
+    {
+      "heading": "灰皮有什么不同",
+      "text": "灰皮也叫软刮，浸泡时加入石灰等药剂配方，反复浸泡刮制。这样制出的皮料近似玻璃，更宜雕刻。两种方法目标相同：厚薄均匀、透亮、不易变形。"
+    }
+  ],
+  "cul-rods": [
+    {
+      "heading": "三根杆怎样分工",
+      "text": "影人一般由三根操纵杆控制，唐山艺人称箭杆：颈部一根定身形与朝向，双手各一根管动作。行走、拱手、舞刀、翻袖，都靠三根杆的配合完成。"
+    },
+    {
+      "heading": "高手能加到五根",
+      "text": "唐山传承人操纵孙悟空时能同时用五根箭杆：右手三根管双手与颈，左手两根管双脚。翻跟头、打旋子、奔跑、屈膝搭凉棚，脚下动作也活灵活现。"
+    },
+    {
+      "heading": "功夫练在哪里",
+      "text": "基本功先练手指夹杆的稳定与耐久，再练捏、捻、转、提、压的灵活性。双手还要能同时操纵两个影人做不同动作，打斗场面才演得起来。"
+    }
+  ],
+  "cul-sanguo": [
+    {
+      "heading": "三国为什么常演",
+      "text": "《三国演义》人物多、冲突强，桃园结义、草船借箭、古城会都是现成的戏剧场面。成都皮影有《草船借箭》组合场景，展览也常以《古城会》呈现张力。"
+    },
+    {
+      "heading": "关羽怎样一眼认出",
+      "text": "关羽红脸、卧蚕眉、丹凤眼，配长髯与青龙偃月刀，隔着幕布一眼可认。红脸表忠义，造型与性格完全对应，是脸谱色彩最经典的例子之一。"
+    },
+    {
+      "heading": "看点在人物谱系",
+      "text": "三国戏的看点不只在打斗，还在人物关系：谁忠谁奸、谁智谁勇，造型先报一半。编一幕三国戏时，先排人物站位与关系，情节自然就立住了。"
+    }
+  ],
+  "cul-wusong": [
+    {
+      "heading": "故事讲什么",
+      "text": "武松到阳谷县寻找胞兄，路过景阳冈，徒手打死了伤害过往客人的吊睛白额大虎，为民除害。故事出自《水浒传》，情节集中，一幕就能讲完。"
+    },
+    {
+      "heading": "云梦皮影怎样演",
+      "text": "云梦皮影的《武松打虎》由一人表演，唱腔是原汁原味的打锣腔。人虎对决时演员手舞足蹈，还蹬脚加入击乐效果，把搏斗的紧张感推满。"
+    },
+    {
+      "heading": "看点在人虎对决",
+      "text": "这出戏没有复杂人物关系，全靠动作与节奏：老虎扑、武松闪、拳起虎落。操纵杆的快慢与锣鼓点对齐，观众的心就跟着一起提起来、放不下。"
+    }
+  ],
+  "cul-liangzhu": [
+    {
+      "heading": "故事讲什么",
+      "text": "祝英台女扮男装到书院读书，与梁山伯同窗相爱，却被迫嫁给马文才。山伯闻讯病逝，英台在出嫁途中到坟前祭拜，二人最终化蝶翩翩而去。"
+    },
+    {
+      "heading": "皮影怎样演爱情",
+      "text": "梁祝没有打斗，靠同窗、相送、楼台会等段落推进情感，十八相送是最见功力的部分。影人的靠近与停顿，就是两个人说不出口的心里话。"
+    },
+    {
+      "heading": "跨文化的演法",
+      "text": "它是多地皮影的经典剧目，孝义皮影曾在美国圣荷西演出此剧，选用歌剧《罗密欧与朱丽叶》的音乐伴奏、华尔兹收尾。故事换了音乐，依然讲得通。"
+    }
+  ]
+};
+  culture.forEach(function (c) {
+    if (cultureSections[c.id]) c.sections = cultureSections[c.id];
+    var e2 = culture.find(function(x){return x.id===c.id;});
+  });
+  var cultureMeta2 = {"cul-film": {"section": "origin", "order": 6}, "cul-overseas": {"section": "heritage", "order": 7}, "cul-laosheng": {"section": "sheng", "order": 5}, "cul-facepaint": {"section": "jing", "order": 6}, "cul-hide": {"section": "prepare", "order": 1}, "cul-rods": {"section": "join", "order": 5}, "cul-sanguo": {"section": "history-play", "order": 4}, "cul-wusong": {"section": "history-play", "order": 5}, "cul-liangzhu": {"section": "myth", "order": 6}};
+  culture.forEach(function (c) {
+    var m = cultureMeta2[c.id];
+    if (m) { c.section = m.section; c.order = m.order;
+      c.bodyLong = (c.sections||[]).map(function(s){return s.text;}).join(""); }
+  });
+
   /* 角色音色档案 voiceProfiles：编排页按角色选择，存入 work.roleVoices。
      edgeVoice/edgeRate/edgePitch 为预生成配音（edge-tts）参数；
      browserNames/pitch/rate 为浏览器 speechSynthesis 回退参数。
@@ -310,17 +740,23 @@
     "role-huadan": "voice-xiaoyi",
     "role-xiaosheng": "voice-yunxi",
     "role-hualian": "voice-yunjian",
-    "role-chuanfu": "voice-yunjian"
+    "role-chuanfu": "voice-yunjian",
+    "role-sunwukong": "voice-yunxi", "role-tangseng": "voice-yunyang",
+    "role-guanyu": "voice-yunjian", "role-zhugeliang": "voice-yunxi"
   };
   var speakerAliases = {
     "旁白": "narrator", "白娘子": "role-qingyi", "青衣": "role-qingyi",
     "小青": "role-huadan", "花旦": "role-huadan",
     "许仙": "role-xiaosheng", "小生": "role-xiaosheng",
-    "花脸": "role-hualian", "船夫": "role-chuanfu", "丑角": "role-chuanfu"
+    "花脸": "role-hualian", "船夫": "role-chuanfu", "丑角": "role-chuanfu",
+    "孙悟空": "role-sunwukong", "唐僧": "role-tangseng",
+    "关羽": "role-guanyu", "诸葛亮": "role-zhugeliang"
   };
   var speakerNames = {
     narrator: "旁白", "role-qingyi": "白娘子", "role-huadan": "小青",
-    "role-xiaosheng": "许仙", "role-hualian": "花脸", "role-chuanfu": "船夫"
+    "role-xiaosheng": "许仙", "role-hualian": "花脸", "role-chuanfu": "船夫",
+    "role-sunwukong": "孙悟空", "role-tangseng": "唐僧",
+    "role-guanyu": "关羽", "role-zhugeliang": "诸葛亮"
   };
   function voiceProfileById(id) {
     return voiceProfiles.find(function (v) { return v.id === id; }) || null;

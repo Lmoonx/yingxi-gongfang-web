@@ -73,7 +73,7 @@
     }
     if (!window.speechSynthesis) { alert("当前浏览器不支持语音合成"); stopNarrate(); return; }
     speechSynthesis.cancel();
-    var text = current.title + "。" + (current.bodyLong || current.detail);
+    var text = current.title + "。" + (current.sections ? current.sections.map(function(x){return x.heading+"。"+x.text;}).join("") : (current.bodyLong || current.detail));
     var zh = naturalVoice();
     text.split(/(?<=[。！？；])/).filter(Boolean).forEach(function (sent) {
       var u = new SpeechSynthesisUtterance(sent);
@@ -173,12 +173,22 @@
     });
   }
 
+  /* 小标题结构：sections 分段渲染，无 sections 回退 bodyLong 整段 */
+  function sectionsHtml(item) {
+    if (item.sections && item.sections.length) {
+      return item.sections.map(function (sec) {
+        return '<div class="cul-section"><h3>' + sec.heading + "</h3><p>" +
+          sec.text + "</p></div>";
+      }).join("");
+    }
+    return "<p>" + (item.bodyLong || item.detail) + "</p>";
+  }
   function renderDetail() {
     document.getElementById("detail").innerHTML =
       '<span class="now-tag">当前条目</span>' +
       '<div class="detail-art">' + (imgOf(current, "detail-img") || Puppets.svg(roleOf(current))) + "</div>" +
       '<p class="sys-path">' + nodeLabel(current) + "</p>" +
-      "<h2>" + current.title + "</h2><p>" + (current.bodyLong || current.detail) + "</p>" +
+      "<h2>" + current.title + "</h2>" + sectionsHtml(current) +
       '<div class="narrate-row">' +
       '<button class="btn btn-ghost btn-sm" id="narrateBtn">▶ 有声讲解</button>' +
       '<span class="narrate-note">神经音色预生成讲解（合成语音），切条目自动停</span></div>' +
