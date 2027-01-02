@@ -39,7 +39,7 @@
     id: "tpl-taoyuan", name: "模板 · 三国演义·桃园三结义（1 片段）",
     workTitle: "《桃园三结义》",
     desc: "取材古典小说《三国演义》第一回，AI 原创改写。刘备、关羽、张飞在桃园结为兄弟。",
-    roleVoices: { narrator: "voice-xiaochen", "role-liubei": "voice-yunyang",
+    roleVoices: { narrator: "voice-xiaoxiao", "role-liubei": "voice-yunyang",
       "role-guanyu": "voice-yunxi", "role-zhangfei": "voice-yunjian" },
     segments: [{
       id: "seg-taoyuan-oath", title: "桃园三结义", sceneId: "scene-huating",
