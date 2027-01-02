@@ -7,6 +7,55 @@
   Store.renderTopbar(3);
   var params = new URLSearchParams(location.search);
 
+  // 编排页专用模板，不改动共享的模板列表。
+  function valleyScene(id, title, sound, seconds, master, monkey, facing, dialogue) {
+    return {
+      id: "seg-valley-" + id, title: title, sceneId: "scene-shanlin",
+      soundId: sound, duration: seconds, dialogue: dialogue,
+      actors: [
+        { roleId: "role-tangseng", actionId: master, position: "left", facing: "right" },
+        { roleId: "role-sunwukong", actionId: monkey, position: "right", facing: facing }
+      ]
+    };
+  }
+  var templates = YXData.templates.concat([{
+    id: "tpl-valley", name: "模板 · 西游记·空谷回声（5 片段）",
+    workTitle: "《西游记·空谷回声》",
+    desc: "取材古典小说《西游记》，AI 原创改写。悟空在山谷里碰上了一个爱学舌的对手。",
+    roleVoices: { narrator: "voice-yunjian", "role-tangseng": "voice-yunyang", "role-sunwukong": "voice-yunxi" },
+    segments: [
+      valleyScene(1, "山口问路", "snd-bird", 12, "act-enter", "act-wave", "right",
+        "旁白：师徒二人走到山口，前头没了路。孙悟空：喂！山那边，有人吗？"),
+      valleyScene(2, "谁在学我", "snd-gong", 12, "act-pose", "act-turn", "left",
+        "旁白：山谷里也喊了一声，有人吗？孙悟空：师父，有个妖怪，专学俺老孙说话！"),
+      valleyScene(3, "师父出招", "", 10, "act-wave", "act-pose", "left",
+        "唐僧：悟空，先把棒子放下。你夸他一句，听听他怎么答。孙悟空：夸他？好！"),
+      valleyScene(4, "山谷回礼", "snd-wind", 12, "act-pose", "act-bow", "right",
+        "孙悟空：好汉，你可真俊哪！旁白：山那边悠悠地答道，你可真俊哪！"),
+      valleyScene(5, "笑着上路", "snd-bird", 14, "act-walk", "act-walk", "right",
+        "唐僧：这下听出来了？孙悟空：是俺老孙的回声！师父，待俺再夸他两句！")
+    ]
+  }, {
+    id: "tpl-taoyuan", name: "模板 · 三国演义·桃园三结义（1 片段）",
+    workTitle: "《桃园三结义》",
+    desc: "取材古典小说《三国演义》第一回，AI 原创改写。刘备、关羽、张飞在桃园结为兄弟。",
+    roleVoices: { narrator: "voice-xiaochen", "role-liubei": "voice-yunyang",
+      "role-guanyu": "voice-yunxi", "role-zhangfei": "voice-yunjian" },
+    segments: [{
+      id: "seg-taoyuan-oath", title: "桃园三结义", sceneId: "scene-huating",
+      soundId: "snd-bird", duration: 26,
+      actors: [
+        { roleId: "role-liubei", actionId: "act-bow", position: "left", facing: "right" },
+        { roleId: "role-guanyu", actionId: "act-bow", position: "center", facing: "left" },
+        { roleId: "role-zhangfei", actionId: "act-bow", position: "right", facing: "left" }
+      ],
+      dialogue: "旁白：桃花开满了张飞家的后园。三人焚香，同拜天地。\n" +
+        "刘备：今日我三人结为兄弟，愿同心救困，护佑百姓。\n" +
+        "关羽：关某此生，绝不负两位兄弟！\n" +
+        "张飞：大哥，二哥！往后有难，算俺老张一份！"
+    }]
+  }]);
+
   function blankWork() {
     return { id: Store.newId("work"), title: "《未命名剧本》", cover: "",
       intro: "", status: "draft", updatedAt: "",
@@ -35,7 +84,7 @@
     work = fromTemplate(YXData.templates[0]);
   }
   else if (params.get("template")) {
-    var tpl = YXData.templates.find(function (t) { return t.id === params.get("template"); });
+    var tpl = templates.find(function (t) { return t.id === params.get("template"); });
     work = tpl ? fromTemplate(tpl) : (Store.getDraft() || blankWork());
   } else work = Store.getDraft() || fromTemplate(YXData.templates[0]);
   YXData.normalizeRoleVoices(work); // 旧草稿无 roleVoices 时补默认值
@@ -54,6 +103,11 @@
     Store.setSaveState("已自动保存 " + Store.nowTime() + " · 刷新不丢");
   }
   function seg() { return work.segments[cur]; }
+  function nextPosition(actors) {
+    return ["left","right","center"].find(function (pos) {
+      return !actors.some(function (a) { return (a.position || "center") === pos; });
+    }) || "center";
+  }
   function options(type, value, clearLabel) {
     var head = clearLabel ? '<option value=""' + (!value ? " selected" : "") +
       ">" + clearLabel + "</option>" : "";
@@ -102,8 +156,7 @@
       b.onclick = function () {
         var a = YXData.assetById(b.dataset.id);
         if (a.type === "role") {
-          var pos = seg().actors.length === 0 ? "left"
-            : (seg().actors.length === 1 ? "right" : "center");
+          var pos = nextPosition(seg().actors);
           seg().actors.push({ roleId: a.id, actionId: "act-enter", position: pos });
         } else if (a.type === "scene") seg().sceneId = a.id;
         else if (a.type === "sound") seg().soundId = a.id;
@@ -114,7 +167,8 @@
 
   /* ---- 中：舞台预览 ---- */
   function renderStage() {
-    Puppets.renderStage(document.getElementById("editorStage"), seg());
+    var stage = document.getElementById("editorStage");
+    PuppetActions.renderStage(stage, seg());
     var total = work.segments.reduce(function (s, x) { return s + (+x.duration || 0); }, 0);
     document.getElementById("stageCaption").textContent =
       "片段 " + (cur + 1) + " · " + seg().title + " · 舞台预览（全剧约 " +
@@ -129,7 +183,11 @@
         '<select data-actor="' + i + '" data-field="roleId">' + options("role", a.roleId) + "</select>" +
         '<select data-actor="' + i + '" data-field="actionId">' + options("action", a.actionId, "无动作") + "</select>" +
         '<button class="actor-del" data-del="' + i + '" title="移除该角色">移除</button>' +
-        "</div>";
+        '<div class="facing" role="group" aria-label="第' + (i+1) + '位角色朝向" data-index="' + i + '">' +
+        '<span>朝向</span>' + ["auto","left","right"].map(function (value, n) {
+          return '<button type="button" data-facing="' + value + '" aria-pressed="' +
+            ((a.facing || "auto") === value) + '">' + ["自动","← 朝左","朝右 →"][n] + "</button>";
+        }).join("") + "</div></div>";
     }).join("");
     document.getElementById("propsForm").innerHTML =
       "<label>片段标题</label>" +
@@ -168,6 +226,20 @@
         save(); render();
       };
     });
+    document.querySelectorAll(".facing button").forEach(function (button) {
+      button.onclick = function () {
+        var group = button.parentElement;
+        var index = Number(group.dataset.index);
+        var actor = s.actors[index];
+        if (button.dataset.facing === "auto") delete actor.facing;
+        else actor.facing = button.dataset.facing;
+        group.querySelectorAll("button").forEach(function (b) {
+          b.setAttribute("aria-pressed", String(b === button));
+        });
+        PuppetActions.face(document.querySelectorAll("#editorStage .actor")[index], actor);
+        save();
+      };
+    });
     document.querySelectorAll("[data-del]").forEach(function (b) {
       b.onclick = function () { s.actors.splice(+b.dataset.del, 1); save(); render(); };
     });
@@ -175,8 +247,7 @@
       s.dialogue = ""; save(); render();
     };
     document.getElementById("addActor").onclick = function () {
-      var pos = s.actors.length === 0 ? "left"
-        : (s.actors.length === 1 ? "right" : "center");
+      var pos = nextPosition(s.actors);
       s.actors.push({ roleId: "role-xiaosheng", actionId: "act-enter", position: pos });
       save(); render();
     };
@@ -320,16 +391,34 @@
     modeC.classList.add("on"); modeT.classList.remove("on");
   };
   var tplSelect = document.getElementById("templateSelect");
-  tplSelect.innerHTML = YXData.templates.map(function (t) {
+  tplSelect.innerHTML = templates.map(function (t) {
     return '<option value="' + t.id + '">' + t.name + "</option>";
   }).join("");
-  document.getElementById("loadTemplate").onclick = function () {
-    var tpl = YXData.templates.find(function (t) { return t.id === tplSelect.value; });
+  var activeTemplate = templates.find(function (t) {
+    return work.segments.some(function (segment) {
+      return t.segments.some(function (original) { return original.id === segment.id; });
+    });
+  });
+  if (activeTemplate) tplSelect.value = activeTemplate.id;
+  function loadTemplate() {
+    var tpl = templates.find(function (t) { return t.id === tplSelect.value; });
     if (!tpl) return;
     work = fromTemplate(tpl);
     titleInput.value = work.title;
     cur = 0; save(); render();
+    document.getElementById("timeline").scrollLeft = 0;
+  }
+  tplSelect.onchange = loadTemplate;
+  document.getElementById("loadTemplate").onclick = function () {
+    if (window.confirm("重新载入会覆盖当前草稿，确定重置吗？")) loadTemplate();
   };
 
   save(); render();
+  // 入口参数只执行一次，刷新时从已保存的草稿恢复。
+  if (params.has("new") || params.has("template")) {
+    params.delete("new");
+    params.delete("template");
+    var query = params.toString();
+    history.replaceState(null, "", location.pathname + (query ? "?" + query : "") + location.hash);
+  }
 })();

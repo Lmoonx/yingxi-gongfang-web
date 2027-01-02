@@ -300,7 +300,7 @@
   }
   function render() {
     var s = work.segments[cur];
-    Puppets.renderStage(document.getElementById("previewStage"), s);
+    PuppetActions.renderStage(document.getElementById("previewStage"), s);
     var sound = YXData.assetById(s.soundId);
     document.getElementById("soundNote").textContent =
       "当前片段音效：" + (sound ? sound.name : "无") +
