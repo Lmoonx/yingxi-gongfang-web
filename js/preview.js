@@ -19,7 +19,7 @@
   var muted = false, speechPaused = false;
 
   /* ---- 旁白/对白配音：按角色解析音色，全剧同一角色始终同一档案 ----
-     默认音色且该角色全部台词与预生成逐句一致时用预生成；
+     录音音色与所选音色一致且该角色全部台词与预生成逐句一致时用预生成；
      改选音色或改动任一句时，该角色全部台词统一走浏览器合成，
      其他角色仍可各自使用预生成，绝不让同角色跨片段混音色。 */
   function linesOf(seg) {
@@ -49,7 +49,8 @@
     var item = pre[index];
     if (YXData.speakerKeyForName(item.who) !== line.speakerKey) return null;
     if (cleanLineText(line.text) !== cleanLineText(item.text)) return null;
-    if (item.voiceId && item.voiceId !== YXData.defaultVoiceForRole(line.speakerKey))
+    var fallback = YXData.defaultVoiceForRole(line.speakerKey);
+    if ((item.voiceId || fallback) !== (work.roleVoices[line.speakerKey] || fallback))
       return null;
     return item;
   }
@@ -69,7 +70,7 @@
       voiceModes[key] = {
         profileId: profileId,
         profile: YXData.voiceProfileById(profileId),
-        source: profileId === YXData.defaultVoiceForRole(key) && exact[key]
+        source: exact[key]
           ? "pregen" : "tts"
       };
     });
