@@ -61,3 +61,31 @@ data URI 引用。正式汇报/公开传播前请再次核对各来源授权。
 ### 预生成配音（assets/audio/voice/*.mp3，嵌入 js/voice.js）
 - 《断桥》9 片段 17 句 + 文化讲解 15 条：edge-tts 微软神经音色生成（非开源，过渡方案，受微软服务条款约束）。旁白与文化讲解同一音色 zh-CN-YunyangNeural，2027-01-01 改原速原调重生成 4 句旁白；白娘子晓晓/小青晓伊/许仙云希/船夫云健各异。
 - 开源替代路线见 docs/开源配音方案调研.md（首选 CosyVoice，Apache-2.0，商用前按同一清单重生成）。
+
+## 2027-01-02 完善：经典角色/场景 / 关节拆层 / 文化扩充
+
+### 新增角色真实抠图（assets/role-*.png）
+- 孙悟空：来源页 https://www.desertcart.sc/products/564894996-（图片直链 https://m.media-amazon.com/images/I/61QYiNl9yUL.jpg）。真实皮影照片抠图，正式商用前复核授权。
+- 唐僧：来源页 https://www.tlhfwl.com/item/BXxJo6kh6t8vJkWDpQCzrVFrte-qVQBpncnggvonOWu7M.html（图片直链 https://img.alicdn.com/i2/2216651734658/O1CN01wcV1ey1kHPqEXlgJ2_!!2216651734658.jpg_500x500.jpg）。真实皮影照片抠图，正式商用前复核授权。
+- 关羽：来源页 https://www.objetschinois.com/theatre-d-ombres-chinois-marionnettes-piying-guan-gong-prod-fr-15507（图片直链 https://www.objetschinois.com/theatre-d-ombres-chinois-marionnettes-piying-guan-gong-dl-15507-1.jpg）。真实皮影照片抠图，正式商用前复核授权。
+- 诸葛亮：来源页 https://telegra.ph/Shadow-puppetry-handmade-diy-prop-characters-traditional-Chinese-style-handicrafts--Buy-Now-With-Free-Shipping-Just-For-33-05-15（图片直链 https://ae04.alicdn.com/kf/See07dc7826d1461da49eb7e78c051c51u.jpg）。真实皮影照片抠图，正式商用前复核授权。
+
+### 新增场景 AI 生成（assets/scene-*.jpg，标注 AI 生成）
+- 花果山水帘洞：AI 图像生成，统一上色剪影风格、站位留空、无文字。提示词：Chinese shadow puppetry stage backdrop, colored silhouette style （上色剪影）, translucent backlit screen glow （透光幕布感）, palett…（全文见生成清单）
+- 火焰山：AI 图像生成，统一上色剪影风格、站位留空、无文字。提示词：Chinese shadow puppetry stage backdrop, colored silhouette style （上色剪影）, translucent backlit screen glow （透光幕布感）, palett…（全文见生成清单）
+- 梁祝草桥：AI 图像生成，统一上色剪影风格、站位留空、无文字。提示词：Chinese shadow puppetry stage backdrop, colored silhouette style （上色剪影）, translucent backlit screen glow （透光幕布感）, palett…（全文见生成清单）
+
+### 关节图层（assets/joints/<role>/<part>.png，嵌入 js/images.js）
+- 青衣/小生/花旦/船夫四角色由整图抠图按多边形拆层（头/躯干/双臂/双腿，青衣长裙无腿层），关节重叠遮盖，拼合与原图一致。
+
+### 新增文化条目来源（正文改写）
+- 皮影与早期电影：来源：中国非物质文化遗产网，https://www.ihchina.cn/art/detail/id/9739.html
+- 皮影的传播与海外影响：来源：广东省人民政府门户网站（广东省博物馆展览），https://www.gd.gov.cn/zjgd/lyxx/lydt/content/post_4456687.html
+- 生角细分 · 老生与武生：来源：西安皮影故事，https://xianpiying.com/blog/piying-sheng-dan-jing-chou-zenme-ren
+- 头茬脸谱与色彩：来源：超星MOOC《民艺地图之皮影》，https://mooc1.chaoxing.com/mooc-ans/ztnodedetailcontroller/visitnodedetail?courseId=204601113&knowledgeId=162349438&_from_=&rtag=&nohead=1
+- 皮料选择与制皮：来源：陕西省非物质文化遗产网，https://www.sxfycc.com/home/Index/library_detail.html?id=706
+- 操纵杆法 · 箭杆功夫：来源：新浪财经（唐山皮影传承人报道），https://finance.sina.com.cn/jjxw/2026-12-27/doc-inkfpstm5353020.shtml
+- 经典剧目《三国演义》与关羽：来源：成都博物馆，https://www.cdmuseum.com/xinwen/202410/3778.html
+- 经典剧目《武松打虎》：来源：都市快报（中国美术学院民艺博物馆演出），https://www.dskb.cn/articles/2025-05-10/UOAcJHDNPdd
+- 经典剧目《梁山伯与祝英台》：来源：腾讯新闻（中国日报看山西），https://news.qq.com/rain/a/20260418A04W2P00
+- 新增 9 条讲解音频：edge-tts 云扬音色预生成（合成语音），assets/audio/voice/cul-*.mp3。
