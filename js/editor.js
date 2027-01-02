@@ -125,19 +125,47 @@
     return '<span class="glyph">' + glyph + "</span>";
   }
 
-  /* ---- 左：素材抽屉（已选素材优先，不足时补全部角色/场景/音效） ---- */
+  /* 切换分类只更新抽屉，不更改当前片段。 */
+  var drawerType = "role";
+  var groups = {role:"", scene:"", sound:""};
+  var typeButtons = document.querySelectorAll("#drawerTypes button");
+  var groupBar = document.getElementById("drawerGroups");
+  function filterDrawer() {
+    renderDrawer();
+    document.getElementById("drawerList").scrollTop = 0;
+  }
+  typeButtons.forEach(function (button) {
+    button.onclick = function () {
+      drawerType = button.dataset.type;
+      filterDrawer();
+    };
+  });
   function renderDrawer() {
-    var ids = Store.getSelectedAssets();
-    var list = ids.map(YXData.assetById).filter(Boolean);
-    if (!list.length) {
-      list = YXData.assets.filter(function (a) { return a.type !== "action"; });
+    typeButtons.forEach(b => b.setAttribute("aria-pressed", b.dataset.type === drawerType));
+    var options = AssetGroups.options(drawerType);
+    if (groupBar.dataset.type !== drawerType) {
+      groupBar.dataset.type = drawerType;
+      groupBar.replaceChildren();
+      if (options.length) [""].concat(options).forEach(function (value) {
+        var b = document.createElement("button");
+        b.textContent = value || "全部";
+        b.value = value;
+        b.onclick = function () { groups[drawerType] = value; filterDrawer(); };
+        groupBar.append(b);
+      });
     }
+    groupBar.querySelectorAll("button").forEach(b =>
+      b.setAttribute("aria-pressed", b.value === groups[drawerType]));
+    var picked = new Set(Store.getSelectedAssets());
+    var list = YXData.assets.filter(a => a.type === drawerType &&
+      (!groups[drawerType] || AssetGroups.label(a) === groups[drawerType]));
+    list.sort((a,b) => Number(picked.has(b.id)) - Number(picked.has(a.id)));
     document.getElementById("drawerList").innerHTML = list.map(function (a) {
       var inSeg = seg().actors.some(function (x) { return x.roleId === a.id; }) ||
         seg().sceneId === a.id || seg().soundId === a.id;
       return '<div class="drawer-row"><span class="thumb">' + art(a) + "</span>" +
-        '<span class="meta">' + a.name + "<span>" +
-        { role: "角色", action: "动作", scene: "场景", sound: "音效" }[a.type] +
+        '<span class="meta">' + a.name.replace(/^(场景|音效|[生旦净丑]角) · /, "") + "<span>" +
+        AssetGroups.label(a) + (picked.has(a.id) ? " · 已选" : "") +
         "</span></span>" +
         (inSeg ? '<button class="leave" data-id="' + a.id + '" title="移出当前片段">移出</button>'
                : '<button class="join" data-id="' + a.id + '">加入</button>') +
@@ -208,7 +236,7 @@
       s.title = this.value; save(); renderTimeline(); renderStage();
     });
     document.getElementById("pDialogue").addEventListener("input", function () {
-      s.dialogue = this.value; save(); renderStage(); renderVoiceSettings();
+      s.dialogue = this.value; save(); renderStage();
     });
     document.getElementById("pScene").onchange = function () {
       s.sceneId = this.value; save(); render();
@@ -254,7 +282,32 @@
   }
 
 
-  /* ---- 右下：角色音色（全剧按角色固定，旁白亦可设置） ---- */
+  // 从编排页进入演出前，统一确认全剧音色。
+  var voiceDialog = document.getElementById("voiceDialog");
+  function openVoices() {
+    renderVoiceSettings();
+    voiceDialog.showModal();
+    voiceDialog.scrollTop = 0;
+  }
+  document.getElementById("openVoices").onclick = openVoices;
+  var previewStep = document.querySelector('#topbar a[href="preview.html"]');
+  previewStep.href = "#voiceDialog";
+  previewStep.setAttribute("aria-haspopup", "dialog");
+  previewStep.onclick = function (event) {
+    event.preventDefault();
+    openVoices();
+  };
+  document.getElementById("backToProps").onclick = function () { voiceDialog.close(); };
+  function stopAudition() {
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+  }
+  voiceDialog.onclose = stopAudition;
+  document.getElementById("previewWork").onclick = function () {
+    stopAudition();
+    save();
+    location.href = "preview.html";
+  };
+
   function voiceRoleLabel(key) {
     if (key === "narrator") return { title: "旁白", sub: "全剧旁白" };
     var asset = YXData.assetById(key);
@@ -378,7 +431,7 @@
   }
 
   function render() {
-    renderDrawer(); renderStage(); renderProps(); renderVoiceSettings(); renderTimeline();
+    renderDrawer(); renderStage(); renderProps(); renderTimeline();
   }
 
   /* ---- 双入口切换与模板载入 ---- */

@@ -8,6 +8,7 @@
     { id: "role", label: "角色" }, { id: "action", label: "动作" },
     { id: "scene", label: "场景" }, { id: "sound", label: "音效" }
   ];
+  var roleGroup = "";
   var type = "role", style = "", sceneTag = "", keyword = "";
   var selected = Store.getSelectedAssets();
   var highlightId = new URLSearchParams(location.search).get("role") || "";
@@ -79,6 +80,11 @@
         b.onclick = function () { set(b.dataset.v); render(); };
       });
     }
+    document.getElementById("roleFilter").hidden = type !== "role";
+    chips("roleChips", [""].concat(AssetGroups.options("role")), roleGroup,
+      function (v) { roleGroup = v; });
+    var info = Object.values(AssetGroups.roles).find(row => row[0] === roleGroup);
+    document.getElementById("roleHint").textContent = info ? info[1] : "切换行当，认识生、旦、净、丑。";
     chips("styleChips", ["", "传统", "清新"], style, function (v) { style = v; });
     chips("sceneChips", ["", "湖边", "庭院", "山林", "街市"], sceneTag,
       function (v) { sceneTag = v; });
@@ -103,6 +109,7 @@
     var rec = recommendedIds();
     var list = YXData.assets.filter(function (a) {
       if (a.type !== type) return false;
+      if (type === "role" && roleGroup && AssetGroups.label(a) !== roleGroup) return false;
       if (style && a.tags.indexOf(style) < 0) return false;
       if (sceneTag && a.tags.indexOf(sceneTag) < 0) return false;
       if (keyword && (a.name + a.tags.join("")).indexOf(keyword) < 0) return false;

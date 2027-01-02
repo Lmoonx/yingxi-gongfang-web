@@ -75,3 +75,6 @@
 .action-demo img.cutout{height:142px}
 .sel-row .thumb img.cutout{height:48px}
 .sel-row .thumb img.scene-img{width:100%;height:100%;object-fit:cover}
+#roleChips{gap:5px}
+#roleChips .chip{padding:6px 9px}
+#roleHint{font-size:13px;line-height:1.65;color:var(--ink-2);margin-top:10px}

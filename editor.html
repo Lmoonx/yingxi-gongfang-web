@@ -41,6 +41,12 @@
     <aside class="panel drawer">
       <h3>素材抽屉</h3>
       <p class="drawer-sub">点「加入」放入当前片段</p>
+      <div id="drawerTypes" role="group" aria-label="素材类型">
+        <button data-type="role">角色</button>
+        <button data-type="scene">场景</button>
+        <button data-type="sound">音效</button>
+      </div>
+      <div id="drawerGroups" role="group" aria-label="素材分类"></div>
       <div id="drawerList"></div>
       <a class="drawer-more" href="library.html">＋ 去素材库补选</a>
     </aside>
@@ -53,25 +59,26 @@
     <aside class="panel props">
       <h3>片段属性</h3>
       <div id="propsForm"></div>
-      <div class="voice-settings">
-        <h3>角色音色</h3>
-        <p class="voice-note">每个角色全剧固定一个音色；默认音色且台词未改时用预生成配音，改选或改词后该角色全部台词统一用所选音色合成。</p>
-        <div id="voiceSettings"></div>
-      </div>
+      <button id="openVoices" class="btn btn-primary" aria-haspopup="dialog">下一步 · 调整角色音色 →</button>
     </aside>
   </section>
-
 </main>
-<div class="page-actions">
-  <span class="save-state" id="pageSave"></span>
-  <a class="btn btn-primary" href="preview.html">预览作品 →</a>
-</div>
+<dialog id="voiceDialog" class="props" aria-labelledby="voiceTitle">
+  <h3 id="voiceTitle">角色音色</h3>
+  <p class="voice-note">每个角色全剧使用同一音色。可直接保留当前设置，也可以切换后试听。修改会自动保存。</p>
+  <div id="voiceSettings"></div>
+  <div class="voice-actions">
+    <button class="btn btn-ghost" id="backToProps">返回编辑</button>
+    <button class="btn btn-primary" id="previewWork">确认并预览作品 →</button>
+  </div>
+</dialog>
 <script src="js/store.js"></script>
 <script src="js/images.js"></script>
 <script src="js/data.js"></script>
 <script src="js/puppets.js"></script>
 <script src="js/three-kingdoms.js"></script>
 <script src="js/actions.js"></script>
-<script src="js/editor.js?v=3"></script>
+<script src="js/asset-groups.js"></script>
+<script src="js/editor.js?v=5"></script>
 </body>
 </html>
