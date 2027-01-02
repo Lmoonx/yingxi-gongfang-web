@@ -1,0 +1,129 @@
+/* 舞台镜像保留在外层，位移仅作用于内部人物。 */
+.motion-body { position:absolute; inset:0 }
+.greeting:is(.action-demo,.pose-actor,.actor) { animation:none }
+.greeting .greeting-upper,.greeting .greeting-shoulder { position:absolute; inset:0 }
+.greeting .greeting-upper { transform-origin:44% 42%; z-index:5 }
+.greeting .greeting-skirt { clip-path:inset(40% 0 0) }
+.greeting .greeting-chest { clip-path:inset(0 0 56%); animation:none }
+.greeting .jpart-head { animation:none }
+.greeting.act-bow .greeting-upper { animation:lib-bend 3.2s ease-in-out infinite }
+.greeting.act-bow .jpart-head { animation:lib-nod 3.2s ease-in-out infinite }
+.greeting.act-bow .jpart-armL { animation:lib-gather-left 3.2s ease-in-out infinite }
+.greeting.act-bow .jpart-armR { clip-path:polygon(50% 20%,100% 20%,100% 65%,63% 65%,63% 52%); animation:lib-gather-right 3.2s ease-in-out infinite }
+@keyframes lib-gather-left {
+  0%,100% { transform:none }
+  21%,79% { transform:translateX(6%) rotate(38deg) scale(.9) }
+}
+@keyframes lib-gather-right {
+  0%,100% { transform:none }
+  21%,79% { transform:rotate(100deg) }
+}
+@keyframes lib-bend {
+  0%,22%,78%,100% { transform:none }
+  44%,56% { transform:rotate(-29deg) }
+}
+@keyframes lib-nod {
+  0%,22%,78%,100% { transform:none }
+  44%,56% { transform:rotate(-10deg) }
+}
+.greeting.act-wave .jpart-armR { animation:none }
+.greeting .greeting-shoulder { transform-origin:36.5% 31.5%; z-index:3 }
+.greeting .greeting-shoulder .jpart-armL { clip-path:polygon(20% 30%,42% 26%,42% 42%,20% 42%) }
+.greeting .greeting-forearm { clip-path:polygon(0 38%,27% 35%,31% 43%,30% 61%,0 61%); transform-origin:26% 38% }
+.greeting.act-wave .greeting-shoulder { animation:lib-lift 2.8s ease-in-out infinite }
+.greeting.act-wave .greeting-forearm { animation:lib-wave 2.8s ease-in-out infinite }
+@keyframes lib-lift {
+  0%,100% { transform:none }
+  20%,80% { transform:rotate(43deg) }
+}
+@keyframes lib-wave {
+  0%,100% { transform:none }
+  20%,44%,68% { transform:rotate(58deg) }
+  32%,56%,80% { transform:rotate(94deg) }
+}
+
+/* 掩面：先屈肘举袖，再低头轻摇，袖口始终靠近脸颊。 */
+.greeting.act-sway .jpart-armR { animation:none }
+.greeting.act-sway .greeting-shoulder { z-index:7; animation:lib-cover-lift 3.2s ease-in-out infinite }
+.greeting.act-sway .greeting-forearm { animation:lib-cover-fold 3.2s ease-in-out infinite }
+.greeting.act-sway .jpart-head { animation:lib-shake 3.2s ease-in-out infinite }
+.greeting.act-sway .greeting-upper { animation:lib-sigh 3.2s ease-in-out infinite }
+@keyframes lib-cover-lift {
+  0%,100% { transform:none }
+  24%,78% { transform:rotate(46deg) }
+}
+@keyframes lib-cover-fold {
+  0%,100% { transform:none }
+  26%,76% { transform:rotate(126deg) scale(1.18) }
+}
+@keyframes lib-shake {
+  0%,100% { transform:none }
+  26%,50%,74% { transform:rotate(-17deg) }
+  38%,62% { transform:rotate(-4deg) }
+}
+@keyframes lib-sigh {
+  0%,100% { transform:none }
+  28%,74% { transform:rotate(-7deg) }
+}
+
+/* 跌坐：重心后移，落地回弹，裙摆绕腰向前铺开。 */
+.greeting.act-sit .joint-figure > .motion-body { animation:lib-drop 2s both }
+.greeting.act-sit .greeting-skirt { animation:lib-skirt 2s both }
+.greeting.act-sit .greeting-upper { animation:lib-recoil 2s both }
+.greeting.act-sit .jpart-armL { animation:lib-reach 2s both }
+.greeting.act-sit .jpart-armR { animation:lib-brace 2s both }
+.greeting.act-sit .jpart-head { animation:lib-startle 2s both }
+@keyframes lib-drop {
+  0%,12% { transform:none }
+  25% { transform:translate(6%,2%); animation-timing-function:ease-in }
+  49% { transform:translate(24%,34%) }
+  57% { transform:translate(24%,31%) }
+  68%,100% { transform:translate(24%,33%) }
+}
+@keyframes lib-skirt {
+  0%,12% { transform:none }
+  25% { transform:rotate(8deg); animation-timing-function:ease-in }
+  38% { transform:rotate(38deg) scale(.94,.74); animation-timing-function:linear }
+  49%,100% { transform:rotate(83deg) scale(.92,.74) }
+}
+@keyframes lib-recoil {
+  0%,12% { transform:none }
+  39% { transform:rotate(22deg) }
+  55% { transform:rotate(-12deg) }
+  75%,100% { transform:rotate(5deg) }
+}
+@keyframes lib-reach {
+  0%,12% { transform:none }
+  38% { transform:rotate(60deg) }
+  66%,100% { transform:rotate(12deg) }
+}
+@keyframes lib-brace {
+  0%,12% { transform:none }
+  37% { transform:rotate(-36deg) }
+  53%,100% { transform:rotate(-12deg) }
+}
+@keyframes lib-startle {
+  0%,12% { transform:none }
+  34% { transform:rotate(13deg) }
+  55% { transform:rotate(-20deg) }
+  78%,100% { transform:rotate(-8deg) }
+}
+
+.role-motion:is(.actor,.pose-actor) { animation:none }
+.role-motion img.motion-body { width:100%; height:100%; pointer-events:none }
+
+/* 转身只换向一次，停在新朝向。重新播放时由页面重启动画。 */
+.act-turn:is(.action-demo, .pose-actor, .actor) {
+  animation: turn-once .8s ease-in-out 1 both;
+}
+@keyframes turn-once {
+  from { transform:scaleX(1) }
+  to { transform:scaleX(-1) }
+}
+.role-motion .jpart { animation:none; transform:none }
+
+.peach-boughs { position:absolute; inset:0; background:url("../assets/peach-boughs.svg") center/cover no-repeat }
+.stage.peach-oath .actor { bottom:19%;height:56% }
+.stage.peach-oath .actor.pos-center { margin-left:0;translate:-50% 0 }
+.stage.peach-oath .subtitle { width:88%;max-width:88%;bottom:2%;font-size:clamp(12px,1.5vw,16px);border-radius:12px;line-height:1.5;padding:6px 12px }
+.stage.peach-oath .subtitle:has(.line.on) .line:not(.on) { display:none }

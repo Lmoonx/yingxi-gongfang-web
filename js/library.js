@@ -128,6 +128,9 @@
         ' add-btn" data-id="' + a.id + '">' +
         (isSel ? "移出已选" : "加入剧本") + "</button></article>";
     }).join("") || '<div class="panel empty">没有符合条件的素材，换个筛选试试</div>';
+    document.querySelectorAll(".action-demo").forEach(function (demo) {
+      PuppetActions.apply(demo, "role-qingyi", demo.dataset.anim);
+    });
     document.querySelectorAll(".add-btn").forEach(function (b) {
       b.onclick = function () { toggle(b.dataset.id); };
     });
@@ -189,8 +192,7 @@
         "与已选场景风格不适配，加入舞台后效果可能突兀，建议更换场景或角色。";
     } else { warn.hidden = true; }
   }
-  /* ---- 角色动作预览：真实抠图 + 整图动作（关节拖动已移除，
-     真实影人以整图动作为主，见完善方向说明） ---- */
+  /* 角色预览与编排舞台使用同一动作。 */
   var poseAsset = null;
   function openPose(asset) {
     if (!asset) return;
@@ -208,8 +210,9 @@
       b.onclick = function () {
         var el = document.getElementById("poseActor");
         el.className = "pose-actor";
-        void el.offsetWidth;
+        el.innerHTML = Puppets.svgForAsset(asset);
         el.classList.add(b.dataset.anim);
+        PuppetActions.apply(el, asset.id, b.dataset.anim);
       };
     });
     document.getElementById("poseMask").hidden = false;

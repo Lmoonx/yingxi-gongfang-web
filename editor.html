@@ -13,6 +13,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>影戏工坊 · 剧本编排</title>
 <link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/actions.css">
 <link rel="stylesheet" href="css/editor.css">
 </head>
 <body>
@@ -27,8 +28,8 @@
     </div>
     <span class="editor-note">双入口 · 同一编辑器 · 随时切换不丢内容</span>
     <span class="editor-tools">
-      <select id="templateSelect" aria-label="选择模板"></select>
-      <button class="btn btn-ghost btn-sm" id="loadTemplate">载入模板</button>
+      <select id="templateSelect" aria-label="选择模板" title="选择后立即载入，替换当前草稿"></select>
+      <button class="btn btn-ghost btn-sm" id="loadTemplate">重置模板</button>
     </span>
   </div>
 
@@ -69,6 +70,8 @@
 <script src="js/images.js"></script>
 <script src="js/data.js"></script>
 <script src="js/puppets.js"></script>
-<script src="js/editor.js"></script>
+<script src="js/three-kingdoms.js"></script>
+<script src="js/actions.js"></script>
+<script src="js/editor.js?v=3"></script>
 </body>
 </html>
