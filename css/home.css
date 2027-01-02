@@ -4,7 +4,8 @@
 .entry-card:hover{transform:translateY(-3px)}
 .entry-card .step-tag{font-size:12px;color:var(--accent-deep);letter-spacing:.2em}
 .entry-card .entry-art{height:118px;display:flex;align-items:flex-end;gap:6px;margin:10px 0 14px}
-.entry-card .entry-art svg{height:118px}
+.entry-art > .joint-figure,.entry-art > .cutout{height:100%;margin:0;flex:none}
+.entry-art > :first-child:not(:only-child){transform:scaleX(-1)}
 .entry-card h3{font-family:var(--font-title);font-size:21px;font-weight:600;margin-bottom:7px}
 .entry-card p{color:var(--ink-2);font-size:14px;line-height:1.65;min-height:46px}
 .entry-card .state{margin-top:12px;font-size:13px;color:var(--blue)}
