@@ -1,18 +1,27 @@
 /* login.js —— 登录页逻辑。契约：Store.setUser 写 yx_user 后跳 home.html */
 (function () {
   "use strict";
-  // 影窗舞台：旦/生剪影缓动（act-sway，CSS 动画见 base.css）
-  Puppets.renderStage(document.getElementById("loginStage"), {
+  var stage = document.getElementById("loginStage");
+  PuppetActions.renderStage(stage, {
     actors: [
-      { roleId: "role-qingyi", actionId: "act-sway", position: "left" },
-      { roleId: "role-xiaosheng", actionId: "act-sway", position: "right" }
+      { roleId: "role-qingyi", actionId: "act-wave", position: "left", facing: "left" },
+      { roleId: "role-huadan", actionId: "", position: "right", facing: "right" }
     ],
     dialogue: ""
   });
-  // act-sway 不在素材表里（登录页专用缓动），renderStage 查不到 anim 时手动补类
-  document.querySelectorAll("#loginStage .actor").forEach(function (el, i) {
-    el.classList.add("act-sway");
-    el.style.animationDelay = (i * 1.6) + "s";
+  // 小青的团扇与手臂在同一图层，直接围绕肩部挥动。
+  stage.querySelector(".pos-right .jpart-armL").animate(
+    [0, 18, -6, 16, -4, 0].map(angle => ({
+      transform: "rotate(" + angle + "deg)", easing: "ease-in-out"
+    })), { duration: 2800, iterations: Infinity }
+  );
+  // 错开招手节奏，减少动态效果时停在抬手姿势。
+  var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  stage.querySelectorAll(".actor").forEach(function (actor, i) {
+    actor.getAnimations({subtree:true}).forEach(function (motion) {
+      motion.currentTime = 850 + i * 350;
+      if (still) motion.pause();
+    });
   });
 
   function enter(name, guest) {

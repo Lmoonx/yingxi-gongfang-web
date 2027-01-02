@@ -18,24 +18,24 @@
   }
 
   var entries = [
-    { tag: "第一步", title: "皮影介绍", href: "culture.html", roles: ["dan"],
+    { tag: "第一步", title: "皮影介绍", href: "culture.html", roles: ["role-qingyi"],
       desc: "历史源流、行当角色、制作工艺与经典剧目，先看懂再动手。",
       state: "已浏览 " + YXData.culture.length + " 个条目 · 角色条目可直接创作" },
-    { tag: "第二步", title: "创作素材库", href: "library.html", roles: ["dan", "chou"],
+    { tag: "第二步", title: "创作素材库", href: "library.html", roles: ["role-huadan", "role-chuanfu"],
       desc: "角色、动作、场景、音效四类素材，按场景推荐适配组合。",
       state: "已选 " + selected.length + " 件素材" },
-    { tag: "第三步", title: "剧本编排", href: "editor.html", roles: ["sheng"],
+    { tag: "第三步", title: "剧本编排", href: "editor.html", roles: ["role-xiaosheng"],
       desc: "模板填空快速成剧，或卡片拖拽自由编排，双入口同一编辑器。",
       state: draft ? "草稿" + draft.title + "已编 " + draft.segments.length + " 个片段"
                    : "暂无草稿，点「开始新创作」" },
-    { tag: "第四步", title: "作品预览", href: "preview.html", roles: ["dan", "sheng"],
+    { tag: "第四步", title: "作品预览", href: "preview.html", roles: ["role-qingyi", "role-xiaosheng"],
       desc: "在统一舞台规范的影窗里完整播放，检查对白、动作与配乐。",
       state: "已有 " + works.length + " 部完成作品可播放" }
   ];
   document.getElementById("entryGrid").innerHTML = entries.map(function (e) {
     return '<a class="panel entry-card" href="' + e.href + '">' +
       '<span class="step-tag">' + e.tag + "</span>" +
-      '<div class="entry-art">' + e.roles.map(Puppets.svg).join("") + "</div>" +
+      '<div class="entry-art">' + e.roles.map(id => Puppets.svgForAsset(YXData.assetById(id))).join("") + "</div>" +
       "<h3>" + e.title + "</h3><p>" + e.desc + "</p>" +
       '<div class="state">' + e.state + "</div></a>";
   }).join("");
